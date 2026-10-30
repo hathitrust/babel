@@ -722,7 +722,7 @@ Delta: {xChokeDelta}{#if xChokeAllowed == 0}
               </div>
             </div>
           </div>
-        {/if}
+        {/if} -->
         {#if isVisible}
           <img
             bind:this={image}
