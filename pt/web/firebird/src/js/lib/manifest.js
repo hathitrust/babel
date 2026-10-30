@@ -221,11 +221,11 @@ export class Manifest {
 
   select(seq, event) {
     const selected = get(this.selected);
-    const lastSeq = event.shiftKey && this._lastSelectedSeq ? this._lastSelectedSeq : seq;
+    const lastSeq = event?.shiftKey && this._lastSelectedSeq ? this._lastSelectedSeq : seq;
     const startSeq = seq > lastSeq ? lastSeq : seq;
     const endSeq = seq > lastSeq ? seq : lastSeq;
 
-    if (selected.size == 0 && event.shiftKey) {
+    if (selected.size == 0 && event?.shiftKey) {
       alert(
         `Shift-click selects the pages between this page and an earlier selection, and we didn't find an earlier selected page.`
       );

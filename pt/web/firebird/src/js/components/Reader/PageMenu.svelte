@@ -4,23 +4,53 @@
 
   const emitter = getContext('emitter');
 
-  export let sticky = false;
-  export let isOpen = false;
-  export let selected = false;
-  export let focused = true;
-  export let seq;
-  export let pageNum;
-  export let allowFullDownload = false;
-  export let isUnusual = false;
-  export let side = null;
-  export let view = '1up';
-  export let format = 'image';
-  export let pageZoom = 1;
-  export let allowPageZoom = false;
-  export let allowRotate = false;
-  export let rotateButtonContent = '90';
+  /**
+   * @typedef {Object} Props
+   * @property {boolean} [sticky]
+   * @property {boolean} [isOpen]
+   * @property {boolean} [selected]
+   * @property {boolean} [focused]
+   * @property {any} seq
+   * @property {any} pageNum
+   * @property {boolean} [allowFullDownload]
+   * @property {boolean} [isUnusual]
+   * @property {any} [side]
+   * @property {string} [view]
+   * @property {string} [format]
+   * @property {number} [pageZoom]
+   * @property {boolean} [allowPageZoom]
+   * @property {boolean} [allowRotate]
+   * @property {string} [rotateButtonContent]
+   * @property {any} [rotateScan] - let tippyDataContent = document.querySelector('[data-tippy-content]').getAttribute('data-tippy-content')
+   * @property {any} [updateZoom]
+   * @property {any} [togglePageSelection]
+   * @property {any} [openLightbox]
+   */
 
-  let selectedButtonContent;
+  /** @type {Props} */
+  let {
+    sticky = false,
+    isOpen = false,
+    selected = false,
+    focused = true,
+    seq,
+    pageNum,
+    allowFullDownload = false,
+    isUnusual = false,
+    side = null,
+    view = '1up',
+    format = 'image',
+    pageZoom = 1,
+    allowPageZoom = false,
+    allowRotate = false,
+    rotateButtonContent = '90',
+    rotateScan = function () {},
+    updateZoom = function () {},
+    togglePageSelection = function () {},
+    openLightbox = function () {},
+  } = $props();
+
+  let selectedButtonContent = $state();
 
   function scanSelected() {
     if (selected) {
@@ -33,16 +63,10 @@
   scanSelected();
 
   // let isOpen = true; // selected || null;
-  let isDisabled = view == 'thumb' && !allowFullDownload;
-  // let tippyDataContent = document.querySelector('[data-tippy-content]').getAttribute('data-tippy-content')
-
-  export let rotateScan = function () {};
-  export let updateZoom = function () {};
-  export let togglePageSelection = function () {};
-  export let openLightbox = function () {};
+  let isDisabled = $derived(view == 'thumb' && !allowFullDownload);
 </script>
 
-<!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <details
   class="page-menu {side} view-{view}"
   class:sticky-top={sticky}
@@ -72,8 +96,11 @@
         class="btn btn-light border border-dark"
         use:tooltippy={{ content: `${selectedButtonContent}` }}
         data-tippy-placement="left"
-        on:click|stopPropagation={togglePageSelection}
-        on:click|stopPropagation={scanSelected}
+        onclick={(e) => {
+          e.stopImmediatePropagation();
+          togglePageSelection();
+          scanSelected();
+        }}
         aria-label={selected ? `Scan #${seq} is selected` : `Select scan #${seq}`}
         aria-pressed={selected}
         aria-hidden={!focused}
@@ -87,7 +114,10 @@
         class="btn btn-light border border-dark"
         use:tooltippy
         data-tippy-placement="left"
-        on:click|stopPropagation={openLightbox}
+        onclick={(e) => {
+          e.stopPropagation();
+          openLightbox();
+        }}
         data-bs-placement={side == 'verso' ? 'right' : 'left'}
         aria-label="Open foldout for page scan #{seq}"
         aria-hidden={!focused}
@@ -106,7 +136,10 @@
         aria-label="Rotate scan #{seq}, {rotateButtonContent}°"
         aria-hidden={!focused}
         tabindex={focused ? 0 : -1}
-        on:click|stopPropagation={rotateScan}><i class="fa-solid fa-rotate-right"></i></button
+        onclick={(e) => {
+          e.stopPropagation();
+          rotateScan();
+        }}><i class="fa-solid fa-rotate-right"></i></button
       >
     {/if}
     {#if allowPageZoom}
@@ -120,7 +153,10 @@
           aria-label="Zoom in scan #{seq}, {(pageZoom + 0.5) * 100}%"
           aria-hidden={!focused}
           tabindex={focused ? 0 : -1}
-          on:click|stopPropagation={() => updateZoom(0.5)}
+          onclick={(e) => {
+            e.stopPropagation();
+            updateZoom(0.5);
+          }}
         >
           <i class="fa-solid fa-plus" aria-hidden="true"></i>
         </button>
@@ -133,7 +169,10 @@
           aria-label="Zoom out scan #{seq}, {(pageZoom - 0.5) * 100}%"
           aria-hidden={!focused}
           tabindex={focused ? 0 : -1}
-          on:click|stopPropagation={() => updateZoom(-0.5)}
+          onclick={(e) => {
+            e.stopPropagation();
+            updateZoom(-0.5);
+          }}
         >
           <i class="fa-solid fa-minus" aria-hidden="true"></i>
         </button>
