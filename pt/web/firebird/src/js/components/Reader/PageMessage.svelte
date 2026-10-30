@@ -6,12 +6,10 @@
 
   const manifest = getContext('manifest');
 
-  export let code;
-  export let seq;
-  export let view;
+  let { code, seq, view } = $props();
 
-  let show = manifest.messageList[seq] !== undefined;
-  let modal;
+  let show = $derived(manifest.messageList[seq] !== undefined);
+  let modal = $state();
 
   const showDetail = function (e) {
     modal.show();
@@ -22,8 +20,8 @@
     // show = false;
   };
 
-  $: message = messages[code];
-  $: guid = `div${seq}${code}`;
+  let message = $derived(messages[code]);
+  let guid = $derived(`div${seq}${code}`);
 </script>
 
 {#if show}
@@ -36,12 +34,21 @@
           class="btn btn-outline-dark btn-sm text-nowrap"
           type="button"
           aria-label={message.alert}
-          on:click|stopPropagation={showDetail}
-          ><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></button
+          onclick={(e) => {
+            e.stopPropagation();
+            showDetail();
+          }}><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></button
         >
       {:else}
         <span>{@html message.alert}</span>
-        <button class="btn btn-outline-dark btn-sm text-nowrap" type="button" on:click|stopPropagation={showDetail}>
+        <button
+          class="btn btn-outline-dark btn-sm text-nowrap"
+          type="button"
+          onclick={(e) => {
+            e.stopPropagation();
+            showDetail();
+          }}
+        >
           {#if view == '2up'}
             <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
           {/if}
