@@ -1,15 +1,19 @@
 <script>
-  import { onMount } from 'svelte';
+  /**
+   * @typedef {Object} Props
+   * @property {any} [page_coords]
+   * @property {any} [matches]
+   * @property {any} [image]
+   * @property {any} format
+   * @property {number} [orient]
+   * @property {any} seq
+   * @property {any} canvas
+   */
 
-  export let page_coords = [];
-  export let matches = [];
-  export let image = null;
-  export let format;
-  export let orient = 0;
-  export let seq;
-  export let canvas;
+  /** @type {Props} */
+  let { page_coords = [], matches = [], image = null, format, orient = 0, seq, canvas } = $props();
 
-  let highlights = [];
+  let highlights = $state([]);
 
   const buildTextHighlights = function () {};
 
@@ -19,7 +23,8 @@
       return values.map((v) => parseInt(v, 10));
     }
 
-    highlights.length = 0;
+    // highlights.length = 0;
+    const next = [];
     var timestamp = new Date().getTime();
 
     var scaling = {};
@@ -166,7 +171,7 @@
         // }
 
         // scan.appendChild(highlight);
-        highlights.push(highlight);
+        next.push(highlight);
       } else {
         // span.classList.add('highlight--plaintext', `highlight_${highlight_idx}`);
         const mark = document.createElement('mark');
@@ -182,15 +187,15 @@
       }
     }
 
-    highlights = highlights;
+    highlights = next;
   };
 
-  $: if (format == 'image' && image && matches && matches.length && orient >= 0) {
-    buildHighlights();
-  }
-  $: if (format == 'plaintext' && matches && matches.length) {
-    buildHighlights();
-  }
+  $effect(() => {
+    if (!matches?.length) return;
+    if ((format == 'image' && image && orient >= 0) || format == 'plaintext') {
+      buildHighlights();
+    }
+  });
 </script>
 
 {#if format == 'image'}
