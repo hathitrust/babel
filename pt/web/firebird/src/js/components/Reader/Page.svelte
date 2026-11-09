@@ -2,8 +2,6 @@
 
 <script>
   import { onMount, getContext, tick } from 'svelte';
-  import { afterUpdate } from 'svelte';
-  import { get } from 'svelte/store';
 
   const emitter = getContext('emitter');
   const manifest = getContext('manifest');
@@ -722,7 +720,7 @@ Delta: {xChokeDelta}{#if xChokeAllowed == 0}
               </div>
             </div>
           </div>
-        {/if} -->
+        {/if}
         {#if isVisible}
           <img
             bind:this={image}
