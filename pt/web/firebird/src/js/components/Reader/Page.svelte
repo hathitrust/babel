@@ -2,8 +2,6 @@
 
 <script>
   import { onMount, getContext, tick } from 'svelte';
-  import { afterUpdate } from 'svelte';
-  import { get } from 'svelte/store';
 
   const emitter = getContext('emitter');
   const manifest = getContext('manifest');
