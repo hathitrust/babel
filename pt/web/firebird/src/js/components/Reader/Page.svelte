@@ -234,9 +234,7 @@
         if (!response.ok) {
           responseStatus = response.status;
           cfRayID = response.headers.get('cf-ray')?.split('-')[0] ?? null;
-          // cfMitigated = response.headers.get('cf-mitigated') === 'challenge';
           imgsrvFetchError.set(response.status, cfRayID);
-          console.log('error?', imgsrvFetchError.current);
           return;
         }
 
@@ -701,31 +699,6 @@ Delta: {xChokeDelta}{#if xChokeAllowed == 0}
         {#if !isLoaded && responseStatus == 200}
           <div class="page-loader">
             <i class="fa-solid fa-stroopwafel fa-2xl opacity-75" class:fa-spin={isVisible} aria-hidden="true"></i>
-          </div>
-        {/if}
-        {#if isVisible && (responseStatus == 429 || responseStatus == 403 || responseStatus == 500)}
-          <div class="fetch-error">
-            <div class="w-100 h-100 m-auto mt-3 d-flex flex-column">
-              <div class="alert alert-block alert-secondary fs-1 fw-bold text-center text-uppercase">
-                <h2 class="fs-2">
-                  {#if responseStatus == 429}Image Temporarily Unavailable{:else if responseStatus == 403}Forbidden{:else if responseStatus == 500}Internal
-                    Server Error{/if}
-                </h2>
-              </div>
-              <div>
-                <h3 class="text-center">Error code: {responseStatus}</h3>
-                {#if responseStatus !== 500}
-                  <p>
-                    You may be able to access the page by using a different browser or device, or by trying again later.
-                    If you are attempting to access HathiTrust via a proxy server or VPN, please try connecting without
-                    the use of the proxy or VPN. If that doesn't resolve the issue, you can email HathiTrust support at <a
-                      href="mailto:support@hathitrust.org">support@hathitrust.org</a
-                    >.{#if cfRayID}
-                      &nbsp;Please include this Ray ID in your message: <span class="cf-ray">{cfRayID}</span>.{/if}
-                  </p>
-                {/if}
-              </div>
-            </div>
           </div>
         {/if}
         {#if isVisible}
