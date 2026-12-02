@@ -1,9 +1,8 @@
-<svelte:options accessors={true} />
-
 <script>
   import View from './View.svelte';
-  export let view;
+
+  let { view = $bindable(), ...rest } = $props();
 </script>
 
 <!-- <View format='image' {container} {startSeq} {findTarget} {currentLocation} bind:this={view}></View> -->
-<View format="image" {...$$props} bind:this={view}></View>
+<View format="image" {...rest} bind:this={view}></View>
