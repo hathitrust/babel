@@ -4,12 +4,18 @@
   import PlaintextFormat from './PlaintextFormat.svelte';
 
   const manifest = getContext('manifest');
-  let view;
+  let view = $state();
 
-  export let container;
-  export let startSeq = 1;
+  /**
+   * @typedef {Object} Props
+   * @property {any} container
+   * @property {number} [startSeq]
+   */
 
-  const formats = {};
+  /** @type {Props} */
+  let { container, startSeq = 1 } = $props();
+
+  const formats = $state({});
   formats['image'] = ImageFormat;
   formats['plaintext'] = PlaintextFormat;
 
@@ -19,7 +25,8 @@
   export const currentLocation = function () {
     return { page: view.view.item($currentSeq) };
   };
+
+  const SvelteComponent = $derived(formats[$currentFormat]);
 </script>
 
-<svelte:component this={formats[$currentFormat]} {startSeq} {currentLocation} {container} bind:this={view}
-></svelte:component>
+<SvelteComponent {startSeq} {currentLocation} {container} bind:this={view}></SvelteComponent>

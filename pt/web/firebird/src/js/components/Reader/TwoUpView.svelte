@@ -6,17 +6,23 @@
   const emitter = getContext('emitter');
   const manifest = getContext('manifest');
 
-  export let container;
-  export let startSeq = 1;
+  /**
+   * @typedef {Object} Props
+   * @property {any} container
+   * @property {number} [startSeq]
+   */
+
+  /** @type {Props} */
+  let { container, startSeq = 1 } = $props();
 
   const currentSeq = manifest.currentSeq;
   const currentFormat = manifest.currentFormat;
 
-  const formats = {};
+  const formats = $state({});
   formats['image'] = ImageFormat;
   formats['plaintext'] = PlaintextFormat;
 
-  let view;
+  let view = $state();
   let isInitialized = true;
 
   export const currentLocation = function () {
@@ -96,6 +102,8 @@
       emitter.emit('page.goto', options);
     }
   };
+
+  const SvelteComponent = $derived(formats[$currentFormat]);
 </script>
 
 <!-- <View
@@ -110,8 +118,7 @@
   bind:this={view}
 /> -->
 
-<svelte:component
-  this={formats[$currentFormat]}
+<SvelteComponent
   {container}
   {startSeq}
   {currentLocation}
@@ -120,7 +127,7 @@
   {handleClick}
   {handleKeydown}
   bind:this={view}
-></svelte:component>
+></SvelteComponent>
 
 <style>
 </style>
