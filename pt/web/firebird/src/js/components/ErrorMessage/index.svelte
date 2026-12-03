@@ -64,6 +64,7 @@
   .message-container {
     container-name: error;
     container-type: inline-size;
+    margin-top: 1.5rem;
   }
   .error-message {
     --size-00: -0.011rem;
@@ -122,7 +123,8 @@
   }
   .subtitle {
     font-size: var(--size-5);
-    font-weight: 500;
+    font-weight: 400;
+    color: var(--color-neutral-700);
     line-height: var(--size-9);
   }
   .details p {
@@ -136,9 +138,6 @@
     letter-spacing: var(--size-00);
     li {
       line-height: var(--size-7);
-      &::marker {
-        color: var(--color-primary-600);
-      }
     }
   }
   .gap-smaller {
