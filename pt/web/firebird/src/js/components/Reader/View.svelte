@@ -1,7 +1,5 @@
-<svelte:options accessors={true} />
-
 <script>
-  import { onMount, afterUpdate, onDestroy, getContext } from 'svelte';
+  import { onMount, onDestroy, getContext } from 'svelte';
   import { get } from 'svelte/store';
   import { createObserver } from '../../lib/observer';
   import PQueue from 'p-queue';
@@ -23,19 +21,54 @@
   const UNLOAD_PAGE_INTERVAL = 30 * 1000;
   const LOAD_PAGE_PEEK_PERCENT = '25%';
 
-  export let format = $currentFormat;
-  export let container;
-  export let startSeq = 1;
-  export let zoomScales = [0.5, 0.75, 1, 1.5, 1.75, 2, 2.5, 3.0, 3.5, 4.0];
+  /**
+   * @typedef {Object} Props
+   * @property {any} [format]
+   * @property {any} container
+   * @property {number} [startSeq]
+   * @property {any} [zoomScales]
+   * @property {any} [innerHeight]
+   * @property {any} [innerWidth]
+   * @property {any} [maxHeight]
+   * @property {any} [currentLocation]
+   * @property {any} [handleClick]
+   * @property {any} [handleKeydown]
+   * @property {any} [findFocusItems]
+   * @property {any} [findTarget]
+   */
 
-  export let innerHeight = container.clientHeight;
-  export let innerWidth = container.clientWidth;
-
-  export let maxHeight = -1;
-
-  export let currentLocation = function () {};
-  export let handleClick = function () {};
-  export let handleKeydown = function () {};
+  /** @type {Props} */
+  let {
+    format = $currentFormat,
+    container = $bindable(),
+    startSeq = $bindable(1),
+    zoomScales = [0.5, 0.75, 1, 1.5, 1.75, 2, 2.5, 3.0, 3.5, 4.0],
+    innerHeight = $bindable(container.clientHeight),
+    innerWidth = $bindable(container.clientWidth),
+    maxHeight = -1,
+    currentLocation = function () {},
+    handleClick = function () {},
+    handleKeydown = function () {},
+    findFocusItems = function (seq) {
+      return [itemMap[seq]];
+    },
+    findTarget = function (options) {
+      let targetSeq;
+      if (options.delta) {
+        targetSeq = $currentSeq + options.delta;
+      } else if (options.seq && !isNaN(options.seq)) {
+        targetSeq = options.seq;
+      } else {
+        // invalid option;
+        return;
+      }
+      if (targetSeq == $currentSeq && !options.force) {
+        return;
+      }
+      targetSeq = Math.max(1, Math.min(targetSeq, manifest.totalSeq));
+      return itemMap[targetSeq].page;
+    },
+  } = $props();
 
   export function item(seq) {
     return itemMap[seq];
@@ -54,10 +87,10 @@
   const currentInView = new Set();
   let unloadFromView = new Set();
 
-  let zoom = 1; // on startup
+  let zoom = $state(1); // on startup
   let zoomIndex = zoomScales.indexOf(zoom);
 
-  let lastFormat = format;
+  let lastFormat = $state(format);
 
   let seqTimeout;
   let viewport = {};
@@ -66,7 +99,7 @@
   let resizeTimeout;
   let resizeSeq;
 
-  let inner;
+  let inner = $state();
 
   const queue = new PQueue({
     concurrency: 5,
@@ -78,12 +111,14 @@
     openState: manifest.initialDetailsOpenState,
   });
 
-  const { observer, io } = createObserver({
-    root: container,
-    threshold: [0, 0.25, 0.5, 0.75, 1.0],
-    // rootMargin: '0px'
-    rootMargin: `${LOAD_PAGE_PEEK_PERCENT} 0% ${LOAD_PAGE_PEEK_PERCENT} 0%`,
-  });
+  const { observer, io } = $state(
+    createObserver({
+      root: container,
+      threshold: [0, 0.25, 0.5, 0.75, 1.0],
+      // rootMargin: '0px'
+      rootMargin: `${LOAD_PAGE_PEEK_PERCENT} 0% ${LOAD_PAGE_PEEK_PERCENT} 0%`,
+    })
+  );
   observer.observedIdx = 0;
   observer.totalIdx = manifest.totalSeq;
 
@@ -232,10 +267,6 @@
     emitter.emit('view.relocated');
   };
 
-  export let findFocusItems = function (seq) {
-    return [itemMap[seq]];
-  };
-
   const focus = function (seq) {
     // console.log("view.focus", isInitialized, seq);
     const currentFocusSeq = currentFocusItems.map((item) => item && item.seq);
@@ -258,23 +289,6 @@
       // console.log('-- view.focus', item.seq);
       item.page.focus();
     });
-  };
-
-  export let findTarget = function (options) {
-    let targetSeq;
-    if (options.delta) {
-      targetSeq = $currentSeq + options.delta;
-    } else if (options.seq && !isNaN(options.seq)) {
-      targetSeq = options.seq;
-    } else {
-      // invalid option;
-      return;
-    }
-    if (targetSeq == $currentSeq && !options.force) {
-      return;
-    }
-    targetSeq = Math.max(1, Math.min(targetSeq, manifest.totalSeq));
-    return itemMap[targetSeq].page;
   };
 
   const gotoPage = function (options) {
@@ -366,7 +380,7 @@
     });
   });
 
-  let debugChoke = false;
+  let debugChoke = $state(false);
   let debugLoad = false;
   unsubscribers.debugChoke = emitter.on('debug.choke', (value) => {
     debugChoke = value;
@@ -464,14 +478,17 @@
   };
   unsubscribers.viewToggle = emitter.on('view.toggle', toggleView);
 
-  $: columnWidth = zoom > 1 ? (innerWidth / 2) * zoom : null;
-  $: if (format != lastFormat) {
-    zoom = 1;
-    lastFormat = format;
-  }
+  let columnWidth = $derived(zoom > 1 ? (innerWidth / 2) * zoom : null);
+  $effect(() => {
+    if (format != lastFormat) {
+      zoom = 1;
+      lastFormat = format;
+    }
+  });
 
   let isInitialized = false;
-  afterUpdate(() => {
+
+  $effect(() => {
     if (itemMap[manifest.totalSeq].page) {
       // console.log("-- view.afterUpdate", $currentView, isInitialized, observer.observedIdx, manifest.totalSeq );
       if (!isInitialized && observer.observedIdx == manifest.totalSeq) {
@@ -550,9 +567,24 @@
       io.disconnect();
     }
   });
+
+  export {
+    format,
+    container,
+    startSeq,
+    zoomScales,
+    innerHeight,
+    innerWidth,
+    maxHeight,
+    currentLocation,
+    handleClick,
+    handleKeydown,
+    findFocusItems,
+    findTarget,
+  };
 </script>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="inner"
   class:view-2up={$currentView == '2up'}
@@ -561,8 +593,8 @@
   style:--paddingBottom={$currentView == '2up' ? 2.5 * 16 : 0}
   style:--fa-animation-duration="10s"
   bind:this={inner}
-  on:click={handleClick}
-  on:keydown={handleKeydown}
+  onclick={handleClick}
+  onkeydown={handleKeydown}
 >
   {#each spreadData as spread, spreadIdx}
     <div

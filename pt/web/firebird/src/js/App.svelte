@@ -1,3 +1,6 @@
+<!--
+TO FIX: what's up with ConfiguringView?? after I migrated View, it started acting up
+-->
 <script>
   import { onMount, setContext } from 'svelte';
   import { writable, get } from 'svelte/store';
@@ -505,9 +508,9 @@
     {/if}
   {/if}
 </main>
-{#if isBuildingView}
+<!-- {#if isBuildingView}
   <ConfiguringView show={showLoadingView} />
-{/if}
+{/if} -->
 
 {#if dragging}
   <div class="mousecatcher"></div>
