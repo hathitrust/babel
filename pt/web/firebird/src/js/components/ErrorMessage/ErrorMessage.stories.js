@@ -30,7 +30,7 @@ export const TemporarilyUnavailable = {
   },
 };
 
-export const Forbidden = {
+export const AccessDenied = {
   args: {
     status: '403',
     rayID: 'a596ad2b3f4935c4',
@@ -40,6 +40,20 @@ export const Forbidden = {
       expect(window._mtm.push).toHaveBeenCalledWith({
         event: 'pt-imgsrv-error',
         errorStatus: '403',
+      });
+    });
+  },
+};
+
+export const AppError = {
+  args: {
+    status: '500',
+  },
+  play: async () => {
+    await waitFor(() => {
+      expect(window._mtm.push).toHaveBeenCalledWith({
+        event: 'pt-imgsrv-error',
+        errorStatus: '500',
       });
     });
   },
