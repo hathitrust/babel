@@ -18,17 +18,17 @@
       <div class="title d-flex flex-column gap-default">
         <div class="d-flex flex-column gap-smaller align-items-center">
           <p class="status-code text-uppercase">Error: {status}</p>
-          {#if status === '403'}
+          {#if status == '403'}
             <h2>Access denied</h2>
-          {:else if status === '429'}
+          {:else if status == '429'}
             <h2>Temporarily unavailable</h2>
           {:else}
             <h2>Application error</h2>
           {/if}
         </div>
         <p class="subtitle text-center">
-          {#if status === '500'}We have run into an unexpected issue on our end.{:else}Sorry, your attempt to access
-            this book has been blocked.{/if}
+          {#if status == '500'}We have run into an unexpected issue on our end.{:else}Sorry, your attempt to access this
+            book has been blocked.{/if}
         </p>
         <div class="message-divider d-flex align-items-center gap-smaller w-100">
           <span class="line"></span>
@@ -41,7 +41,7 @@
       <div class="details d-flex flex-column gap-smaller">
         <p>What should I do next?</p>
         <ul class="d-flex flex-column gap-smaller">
-          {#if status === '500'}
+          {#if status == '500'}
             <li>Refresh the page.</li>
             <li>Verify the accuracy of the URL in your browser's address bar.</li>
             <li>Search for the title again using the HathiTrust search bar.</li>
