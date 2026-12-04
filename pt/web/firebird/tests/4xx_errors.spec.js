@@ -48,8 +48,8 @@ test.describe('4xx errors', () => {
 
     await page.goto('/cgi/pt?id=test.pd_open&seq=1');
 
-    await expect(page.getByRole('group', { name: 'Page scan 1' })).toContainText('Image Temporarily Unavailable');
-    await expect(page.locator('.cf-ray').first()).toContainText('a3eb3b119c06bf8e');
+    await expect(page.getByRole('main')).toContainText('Temporarily unavailable');
+    await expect(page.locator('.status-code').last()).toContainText('a3eb3b119c06bf8e');
   });
 
   test('shows forbidden message when image fetch returns 403', async ({ page }) => {
@@ -64,8 +64,8 @@ test.describe('4xx errors', () => {
 
     await page.goto('/cgi/pt?id=test.pd_open&seq=1');
 
-    await expect(page.getByRole('group', { name: 'Page scan 1' })).toContainText('Forbidden');
-    await expect(page.locator('.cf-ray').first()).toContainText('a3eb3b119c06bf8e');
+    await expect(page.getByRole('main')).toContainText('Access denied');
+    await expect(page.locator('.status-code').last()).toContainText('a3eb3b119c06bf8e');
   });
   test('shows server error when image fetch returns 500', async ({ page }) => {
     await page.route('/cgi/imgsrv/image?*', (route) =>
@@ -76,6 +76,6 @@ test.describe('4xx errors', () => {
 
     await page.goto('/cgi/pt?id=test.pd_open&seq=1');
 
-    await expect(page.getByRole('group', { name: 'Page scan 1' })).toContainText('Internal Server Error');
+    await expect(page.getByRole('main')).toContainText('Application error');
   });
 });
