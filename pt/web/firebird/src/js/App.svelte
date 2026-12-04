@@ -41,7 +41,7 @@
   import GridView from './components/Reader/GridView';
   import ConfiguringView from './components/Reader/ConfiguringView';
 
-  import { imgsrvFetchError } from './components/error.svelte';
+  import { imgsrvFetchError } from './lib/error.svelte';
 
   // set up context
   const emitter = new Emittery();

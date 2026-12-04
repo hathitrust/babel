@@ -18,7 +18,7 @@
 
   import { extractHighlights } from '../../lib/highlights';
 
-  import { imgsrvFetchError } from '../error.svelte';
+  import { imgsrvFetchError } from '../../lib/error.svelte';
 
   const LOAD_DELAY_TIMEOUT = 500;
   const EXAGGERATED_DEBUG_DELAY_TIMEOUT = 5000;
