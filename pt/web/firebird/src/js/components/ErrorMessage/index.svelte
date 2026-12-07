@@ -128,7 +128,7 @@
     line-height: var(--size-9);
   }
   .details p {
-    font-size: var(--size-4);
+    font-size: var(--size-5);
     font-weight: 700;
     line-height: var(--size-9);
   }
@@ -138,6 +138,9 @@
     letter-spacing: var(--size-00);
     li {
       line-height: var(--size-7);
+      a {
+        color: var(--color-primary-700);
+      }
     }
   }
   .gap-smaller {
