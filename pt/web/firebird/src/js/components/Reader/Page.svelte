@@ -283,7 +283,7 @@
         return response.blob();
       })
       .then((blob) => {
-        if ([403, 429, 500].includes(responseStatus)) {
+        if (responseStatus !== 200) {
           return;
         }
 

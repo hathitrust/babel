@@ -27,8 +27,8 @@
           {/if}
         </div>
         <p class="subtitle text-center">
-          {#if status == '500'}We have run into an unexpected issue on our end.{:else}Sorry, your attempt to access this
-            book has been blocked.{/if}
+          {#if status == '403' || status == '429'}Sorry, your attempt to access this book has been blocked.{:else}We
+            have run into an unexpected issue on our end.{/if}
         </p>
         <div class="message-divider d-flex align-items-center gap-smaller w-100">
           <span class="line"></span>
@@ -41,17 +41,17 @@
       <div class="details d-flex flex-column gap-smaller">
         <p>What should I do next?</p>
         <ul class="d-flex flex-column gap-smaller">
-          {#if status == '500'}
-            <li>Refresh the page.</li>
-            <li>Verify the accuracy of the URL in your browser's address bar.</li>
-            <li>Search for the title again using the HathiTrust search bar.</li>
-          {:else}
-            <li><a href="https://babel.hathitrust.org/cgi/wayf">Log into HathiTrust.</a></li>
+          {#if status == '403' || status == '429'}
+            <li><a href="https://babel.hathitrust.org/cgi/wayf">Log in to HathiTrust.</a></li>
             <li>Use a different web browser or device.</li>
             <li>Visit the HathiTrust website later.</li>
             <li>
               If you are using a VPN or proxy server, disconnect from it and access the HathiTrust website directly.
             </li>
+          {:else}
+            <li>Refresh the page.</li>
+            <li>Verify the accuracy of the URL in your browser's address bar.</li>
+            <li>Search for the title again using the HathiTrust search bar.</li>
           {/if}
         </ul>
       </div>

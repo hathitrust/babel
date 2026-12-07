@@ -4,7 +4,7 @@ import { expect, spyOn, waitFor } from 'storybook/test';
 const _mtm = (window._mtm = window._mtm || []);
 
 export default {
-  title: 'Error Message',
+  title: 'Components/Error Message',
   component: ErrorMessage,
   globals: {
     viewport: { value: 'bsXl' },
@@ -54,6 +54,20 @@ export const AppError = {
       expect(window._mtm.push).toHaveBeenCalledWith({
         event: 'pt-imgsrv-error',
         errorStatus: '500',
+      });
+    });
+  },
+};
+
+export const ServiceUnavailable = {
+  args: {
+    status: '503',
+  },
+  play: async () => {
+    await waitFor(() => {
+      expect(window._mtm.push).toHaveBeenCalledWith({
+        event: 'pt-imgsrv-error',
+        errorStatus: '503',
       });
     });
   },

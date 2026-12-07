@@ -36,7 +36,7 @@ test.describe('4xx errors', () => {
     expect(response.status()).toBe(400);
   });
 
-  test('shows image temporarily unavailable message when image fetch returns 429', async ({ page }) => {
+  test('temporarily unavailable message when image fetch returns 429', async ({ page }) => {
     await page.route('/cgi/imgsrv/image?*', (route) =>
       route.fulfill({
         status: 429,
@@ -52,7 +52,7 @@ test.describe('4xx errors', () => {
     await expect(page.locator('.status-code').last()).toContainText('a3eb3b119c06bf8e');
   });
 
-  test('shows forbidden message when image fetch returns 403', async ({ page }) => {
+  test('access denied message when image fetch returns 403', async ({ page }) => {
     await page.route('/cgi/imgsrv/image?*', (route) =>
       route.fulfill({
         status: 403,
@@ -67,10 +67,21 @@ test.describe('4xx errors', () => {
     await expect(page.getByRole('main')).toContainText('Access denied');
     await expect(page.locator('.status-code').last()).toContainText('a3eb3b119c06bf8e');
   });
-  test('shows server error when image fetch returns 500', async ({ page }) => {
+  test('message when image fetch returns 500', async ({ page }) => {
     await page.route('/cgi/imgsrv/image?*', (route) =>
       route.fulfill({
         status: 500,
+      })
+    );
+
+    await page.goto('/cgi/pt?id=test.pd_open&seq=1');
+
+    await expect(page.getByRole('main')).toContainText('Application error');
+  });
+  test('message when image fetch returns 503', async ({ page }) => {
+    await page.route('/cgi/imgsrv/image?*', (route) =>
+      route.fulfill({
+        status: 503,
       })
     );
 
