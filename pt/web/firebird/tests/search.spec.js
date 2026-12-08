@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { logAxeViolations } from './helpers/axe.js';
 
 test.describe('search in this text', () => {
   test.beforeEach(async ({ page }) => {
@@ -33,6 +34,16 @@ test.describe('search in this text', () => {
     await page.getByRole('button', { name: 'Clear search' }).click();
     await expect(page).not.toHaveURL(/q1=the/);
     await expect(page.getByLabel('Search in this text')).toHaveValue('');
+  });
+
+  test('axe scan of search results', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'axe results are logged from chromium only');
+    await page.getByLabel('Search in this text').fill('the');
+    await page.getByRole('button', { name: 'Submit search' }).click();
+    await expect(page.getByText(/results.*for/i)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByLabel('Page scan 1')).toHaveAttribute('data-loaded', 'true');
+
+    await logAxeViolations(page, 'search results');
   });
 
   test('loading the page with q1 param pre-fills the search input', async ({ page }) => {
