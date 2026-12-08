@@ -34,4 +34,20 @@ subtest "Get_Remote_User_Names" => sub {
   $ENV{eppn} = $save_eppn;
 };
 
+subtest "get_cookie_domain" => sub {
+  local $ENV{HTTP_HOST};
+
+  $ENV{HTTP_HOST} = 'test.babel.hathitrust.org';
+  is(Utils::get_cookie_domain(), '.hathitrust.org', "uses the last two parts of the host");
+
+  $ENV{HTTP_HOST} = 'test.babel.hathitrust.org:8080';
+  is(Utils::get_cookie_domain(), '.hathitrust.org', "ignores the port");
+
+  $ENV{HTTP_HOST} = 'test.babel.hathitrust.org:';
+  is(Utils::get_cookie_domain(), '.hathitrust.org', "ignores an empty port");
+
+  $ENV{HTTP_HOST} = 'localhost:8080';
+  is(Utils::get_cookie_domain(), undef, "no domain for a host without dots");
+};
+
 done_testing();
