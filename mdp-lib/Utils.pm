@@ -313,6 +313,8 @@ sub get_cookie_domain
     my $cgi = shift;
 
     my $virtual_host = HTTP_hostname();
+    # a cookie domain cannot include a port, and CGI::Cookie rejects one
+    $virtual_host =~ s,:\d*$,,;
 
     # running locally or in docker -- no dots in domain domain -- don't set a
     # cookie domain; some browsers don't accept cookies with localhost for
