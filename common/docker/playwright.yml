@@ -5,4 +5,7 @@ services:
     volumes:
       - ${BABEL_HOME}:/htapps/babel
     working_dir: '/htapps/babel/pt/web/firebird'
+    environment:
+      # Only set in GitHub Actions; makes Playwright's github reporter emit repo-relative paths
+      - GITHUB_WORKSPACE=${GITHUB_WORKSPACE:+/htapps/babel}
     command: 'npm test'

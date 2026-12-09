@@ -32,7 +32,9 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   // reporter: process.env.CI ? '["list", "html"]' : 'list',
-  reporter: [['list'], ['html', { open: 'never' }]],
+  // In CI, GITHUB_WORKSPACE is passed into the container (see common/docker/playwright.yml)
+  // so failures become inline annotations with repo-relative file paths.
+  reporter: [['list'], ['html', { open: 'never' }], ...(process.env.GITHUB_WORKSPACE ? [['github']] : [])],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
