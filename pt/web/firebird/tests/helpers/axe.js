@@ -25,7 +25,7 @@ export async function scanWithAxe(page, label) {
   }
 
   expect(
-    wcagViolations.map((v) => v.id),
+    wcagViolations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
     `WCAG violations on ${label}`
   ).toEqual([]);
 }
