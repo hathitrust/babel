@@ -17,7 +17,7 @@ export async function logAxeViolations(page, label) {
   if (violations.length > 0) {
     const wcagCount = violations.filter(isWcag).length;
     console.log(
-      `::warning title=axe: ${label}::${violations.length} violation(s) (${wcagCount} WCAG, ${violations.length - wcagCount} best-practice)`
+      `::warning title=axe: ${label}::axe ${label}: ${violations.length} violation(s) (${wcagCount} WCAG, ${violations.length - wcagCount} best-practice)`
     );
   }
 }
