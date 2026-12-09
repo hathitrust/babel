@@ -25,6 +25,13 @@ test.describe('pt loads', () => {
     await page.getByRole('button', { name: 'Allow all cookies' }).click();
     await expect(page.getByLabel('Page scan 1')).toHaveAttribute('data-loaded', 'true');
 
+    // TEMPORARY, DO NOT MERGE: injects a WCAG violation (button with no name) to show the check failing in CI
+    await page.evaluate(() => {
+      const box = document.createElement('div');
+      box.innerHTML = '<button style="width:40px;height:40px"></button>';
+      document.body.appendChild(box);
+    });
+
     await scanWithAxe(page, 'reader view');
   });
 });
