@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { logAxeViolations } from './helpers/axe.js';
+import { scanWithAxe } from './helpers/axe.js';
 
 test.describe('search in this text', () => {
   test.beforeEach(async ({ page }) => {
@@ -43,7 +43,7 @@ test.describe('search in this text', () => {
     await expect(page.getByText(/results.*for/i)).toBeVisible({ timeout: 10_000 });
     await expect(page.getByLabel('Page scan 1')).toHaveAttribute('data-loaded', 'true');
 
-    await logAxeViolations(page, 'search results');
+    await scanWithAxe(page, 'search results');
   });
 
   test('loading the page with q1 param pre-fills the search input', async ({ page }) => {

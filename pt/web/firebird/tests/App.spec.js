@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { logAxeViolations } from './helpers/axe.js';
+import { scanWithAxe } from './helpers/axe.js';
 
 test.describe('pt loads', () => {
   test.beforeEach(async ({ page }) => {
@@ -25,7 +25,7 @@ test.describe('pt loads', () => {
     await page.getByRole('button', { name: 'Allow all cookies' }).click();
     await expect(page.getByLabel('Page scan 1')).toHaveAttribute('data-loaded', 'true');
 
-    await logAxeViolations(page, 'reader view');
+    await scanWithAxe(page, 'reader view');
   });
 });
 
