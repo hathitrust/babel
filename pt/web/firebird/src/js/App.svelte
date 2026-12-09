@@ -30,6 +30,8 @@
   import SearchInItemPanel from './components/SearchInItemPanel';
   import DownloadPanel from './components/DownloadPanel';
 
+  import ErrorMessage from './components/ErrorMessage';
+
   // view components
   import SearchView from './components/SearchView';
   import RestrictedView from './components/RestrictedView';
@@ -38,6 +40,8 @@
   import TwoUpView from './components/Reader/TwoUpView';
   import GridView from './components/Reader/GridView';
   import ConfiguringView from './components/Reader/ConfiguringView';
+
+  import { imgsrvFetchError } from './lib/error.svelte';
 
   // set up context
   const emitter = new Emittery();
@@ -444,7 +448,7 @@
     <i class="fa-solid fa-angle-down" class:fa-rotate-180={optionsToggled} aria-hidden="true"></i>
   </button>
 </div>
-{#if isReaderView}
+{#if isReaderView && !imgsrvFetchError.current}
   <ViewerToolbar />
 {/if}
 <aside
@@ -486,14 +490,18 @@
   </button>
 </div>
 <main bind:this={stage} style:--clampHeight={clampHeight} id="main">
-  {#if stage}
-    {#if view == 'search'}
-      <SearchView />
-    {:else if view == 'restricted'}
-      <RestrictedView />
-    {:else}
-      <!-- <ViewerToolbar></ViewerToolbar> -->
-      <svelte:component this={views[$currentView]} {format} startSeq={$currentSeq} container={stage} />
+  {#if imgsrvFetchError.current}
+    <ErrorMessage status={imgsrvFetchError.current.status} rayID={imgsrvFetchError.current.rayID} />
+  {:else}
+    {#if stage}
+      {#if view == 'search'}
+        <SearchView />
+      {:else if view == 'restricted'}
+        <RestrictedView />
+      {:else}
+        <!-- <ViewerToolbar></ViewerToolbar> -->
+        <svelte:component this={views[$currentView]} {format} startSeq={$currentSeq} container={stage} />
+      {/if}
     {/if}
   {/if}
 </main>

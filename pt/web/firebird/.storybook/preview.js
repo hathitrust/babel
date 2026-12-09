@@ -8,14 +8,14 @@ const BOOTSTRAP_VIEWPORTS = {
   bsXs: {
     name: 'XS: <576px',
     styles: {
-      width: '400px',
+      width: '330px',
       height: '800px',
     },
   },
   bsSm: {
-    name: 'SM: 576-767px',
+    name: 'SM: 450-767px',
     styles: {
-      width: '600px',
+      width: '500px',
       height: '1200px',
     },
   },
