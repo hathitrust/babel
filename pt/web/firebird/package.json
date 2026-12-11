@@ -24,6 +24,7 @@
     "*.{js,ts,svelte,css,scss,html}": "prettier --write"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.63.0",
     "@popperjs/core": "^2.11.6",
     "@storybook/addon-a11y": "^10.4.6",
