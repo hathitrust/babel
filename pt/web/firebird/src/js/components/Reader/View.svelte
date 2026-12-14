@@ -111,14 +111,19 @@
     openState: manifest.initialDetailsOpenState,
   });
 
-  const { observer, io } = createObserver({
+  const { observer: baseObserver, io } = createObserver({
     root: container,
     threshold: [0, 0.25, 0.5, 0.75, 1.0],
-    // rootMargin: '0px'
     rootMargin: `${LOAD_PAGE_PEEK_PERCENT} 0% ${LOAD_PAGE_PEEK_PERCENT} 0%`,
   });
-  observer.observedIdx = 0;
-  observer.totalIdx = manifest.totalSeq;
+  let observedCount = $state(0);
+  let observedTotal = 0;
+
+  const observer = (node, options) => {
+    const result = baseObserver(node, options);
+    observedCount = ++observedTotal;
+    return result;
+  };
 
   const unloadPage = async function (pageDatum) {
     pageDatum.page.toggle(false);
@@ -215,7 +220,7 @@
   };
 
   const handleUnintersecting = ({ detail }) => {
-    if (observer.observedIdx < manifest.totalSeq) {
+    if (observedCount < manifest.totalSeq) {
       return;
     }
     let seq = parseInt(detail.target.dataset.seq);
@@ -499,7 +504,7 @@
   $effect(() => {
     if (itemMap[manifest.totalSeq].page) {
       // console.log("-- view.afterUpdate", $currentView, isInitialized, observer.observedIdx, manifest.totalSeq );
-      if (!isInitialized && observer.observedIdx == manifest.totalSeq) {
+      if (!isInitialized && observedCount <= manifest.totalSeq) {
         if (startSeq > 1) {
           setTimeout(() => {
             let target = findTarget({ seq: startSeq, force: true });

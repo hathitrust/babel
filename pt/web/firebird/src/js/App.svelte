@@ -508,9 +508,9 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
     {/if}
   {/if}
 </main>
-{#if isBuildingView}
+<!-- {#if isBuildingView}
   <ConfiguringView show={showLoadingView} />
-{/if}
+{/if} -->
 
 {#if dragging}
   <div class="mousecatcher"></div>
