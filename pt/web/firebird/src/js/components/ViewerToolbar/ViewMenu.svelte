@@ -6,33 +6,34 @@
   let view = manifest.currentView;
   let format = manifest.currentFormat;
 
+  let viewButton = $state();
+
+  function focusViewButton() {
+    if (document.activeElement !== viewButton) viewButton.focus();
+  }
+
   function switchView(event) {
-    let target = this;
-    let value = target.dataset.value;
+    const value = event.currentTarget.dataset.value;
     if (value != $view) {
       emitter.emit('view.switch', { view: value });
-      // $view = value;
     }
 
-    if (document.activeElement !== document.getElementById('view-button'))
-      document.getElementById('view-button').focus();
+    focusViewButton();
   }
 
   function switchFormat(event) {
-    let target = this;
-    let value = target.dataset.value;
+    const value = event.currentTarget.dataset.value;
     if (value != $format) {
-      // $format = value;
       emitter.emit('view.switch.format', { format: value });
     }
-    if (document.activeElement !== document.getElementById('view-button'))
-      document.getElementById('view-button').focus();
+    focusViewButton();
   }
 </script>
 
 <div class="btn-group dropup">
   <button
     id="view-button"
+    bind:this={viewButton}
     type="button"
     class="btn btn-outline-dark dropdown-toggle text-uppercase"
     data-bs-toggle="dropdown"
@@ -53,37 +54,39 @@
         <span id="page-format">Page Format</span>
       </span>
     </li>
-    <ul class="menu-list-section" role="group" aria-labelledby="page-format">
-      <li>
-        <button
-          type="button"
-          class="dropdown-item"
-          class:active={$format == 'plaintext'}
-          aria-pressed={$format == 'plaintext'}
-          data-role="format"
-          data-value="plaintext"
-          disabled={!manifest.hasOcr}
-          on:click={switchFormat}
-        >
-          <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
-          <span>Plain Text</span>
-        </button>
-      </li>
-      <li>
-        <button
-          type="button"
-          class="dropdown-item"
-          class:active={$format == 'image'}
-          aria-pressed={$format == 'image'}
-          data-role="format"
-          data-value="image"
-          on:click={switchFormat}
-        >
-          <i class="fa-regular fa-file-image" aria-hidden="true"></i>
-          <span>Image</span>
-        </button>
-      </li>
-    </ul>
+    <li>
+      <ul class="menu-list-section" role="group" aria-labelledby="page-format">
+        <li>
+          <button
+            type="button"
+            class="dropdown-item"
+            class:active={$format == 'plaintext'}
+            aria-pressed={$format == 'plaintext'}
+            data-role="format"
+            data-value="plaintext"
+            disabled={!manifest.hasOcr}
+            onclick={switchFormat}
+          >
+            <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+            <span>Plain Text</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="dropdown-item"
+            class:active={$format == 'image'}
+            aria-pressed={$format == 'image'}
+            data-role="format"
+            data-value="image"
+            onclick={switchFormat}
+          >
+            <i class="fa-regular fa-file-image" aria-hidden="true"></i>
+            <span>Image</span>
+          </button>
+        </li>
+      </ul>
+    </li>
     {#if manifest.ui !== 'embed'}
       <li aria-hidden="true"><hr class="dropdown-divider" /></li>
       <li>
@@ -100,7 +103,7 @@
             aria-pressed={$view == '1up'}
             data-role="view"
             data-value="1up"
-            on:click={switchView}
+            onclick={switchView}
           >
             <i class="fa-solid fa-up-down" aria-hidden="true"></i>
             <span>Scroll</span>
@@ -115,7 +118,7 @@
             data-role="view"
             data-value="2up"
             disabled={manifest.totalSeq == 1}
-            on:click={switchView}
+            onclick={switchView}
           >
             <i class="fa-solid fa-book-open" aria-hidden="true"></i>
             <span>Flip</span>
@@ -131,7 +134,7 @@
           aria-pressed={$view == 'thumb'}
           data-role="view"
           data-value="thumb"
-          on:click={switchView}
+          onclick={switchView}
         >
           <i class="fa-solid fa-table-cells" aria-hidden="true"></i>
           <span>Thumbnails</span>
