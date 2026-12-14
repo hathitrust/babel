@@ -274,7 +274,7 @@
 
           canvas.width = width;
           canvas.useWidth = Math.ceil(canvas.useHeight * (canvas.width / canvas.height));
-          canvas = canvas;
+          // canvas = canvas;
           update = Object.assign(update, {
             height: canvas.height,
             width: width,

@@ -81,9 +81,9 @@
     };
   }
 
-  const spreadData = [];
-  const itemData = [];
-  const itemMap = {};
+  const spreadData = $state([]);
+  const itemData = $state([]);
+  const itemMap = $state({});
   const currentInView = new Set();
   let unloadFromView = new Set();
 
@@ -111,14 +111,12 @@
     openState: manifest.initialDetailsOpenState,
   });
 
-  const { observer, io } = $state(
-    createObserver({
-      root: container,
-      threshold: [0, 0.25, 0.5, 0.75, 1.0],
-      // rootMargin: '0px'
-      rootMargin: `${LOAD_PAGE_PEEK_PERCENT} 0% ${LOAD_PAGE_PEEK_PERCENT} 0%`,
-    })
-  );
+  const { observer, io } = createObserver({
+    root: container,
+    threshold: [0, 0.25, 0.5, 0.75, 1.0],
+    // rootMargin: '0px'
+    rootMargin: `${LOAD_PAGE_PEEK_PERCENT} 0% ${LOAD_PAGE_PEEK_PERCENT} 0%`,
+  });
   observer.observedIdx = 0;
   observer.totalIdx = manifest.totalSeq;
 
@@ -452,7 +450,7 @@
     item.index = seq - 1;
 
     itemData.push(item);
-    itemMap[item.seq] = item;
+    itemMap[item.seq] = itemData[itemData.length - 1];
   }
 
   let seq = 1;
@@ -619,8 +617,8 @@
         {#if canvas}
           <Page
             bind:this={canvas.page}
+            bind:canvas={spread[canvasIdx]}
             {observer}
-            {canvas}
             {handleIntersecting}
             {handleUnintersecting}
             {debugChoke}
