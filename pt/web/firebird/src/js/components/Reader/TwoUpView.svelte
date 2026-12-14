@@ -27,12 +27,12 @@
 
   export const currentLocation = function () {
     let location = {};
-    if (view.view.item($currentSeq)) {
-      let item = view.view.item($currentSeq);
+    if (view?.item($currentSeq)) {
+      let item = view?.item($currentSeq);
       location[item.side] = item;
 
-      if (view.view.item($currentSeq).side == 'verso') {
-        let item = view.view.item($currentSeq + 1);
+      if (view?.item($currentSeq).side == 'verso') {
+        let item = view?.item($currentSeq + 1);
         if (item) {
           location[item.side] = item;
         }
@@ -43,24 +43,24 @@
 
   const findTarget = function (options) {
     let targetIdx;
-    let item = view.view.item($currentSeq);
+    let item = view?.item($currentSeq);
     let currentSpread = item.spreadIndex;
     if (options.delta !== undefined) {
       targetIdx = currentSpread + options.delta;
     } else if (options.seq && !isNaN(options.seq)) {
-      targetIdx = view.view.item(options.seq).spreadIndex;
+      targetIdx = view?.item(options.seq).spreadIndex;
     } else {
       // invalid option;
       return;
     }
     // console.log("-- 2up.findTarget", currentSpread, targetIdx);
-    return view.view.spread(targetIdx).el;
+    return view?.spread(targetIdx).el;
   };
 
   const findFocusItems = function (seq) {
     let pages = [];
-    let item = view.view.item($currentSeq);
-    const spread = view.view.spread(item.spreadIndex);
+    let item = view?.item($currentSeq);
+    const spread = view?.spread(item.spreadIndex);
     pages = Array.from(spread.items);
     return pages;
   };
@@ -126,7 +126,7 @@
   {findFocusItems}
   {handleClick}
   {handleKeydown}
-  bind:this={view}
+  bind:view
 ></SvelteComponent>
 
 <style>

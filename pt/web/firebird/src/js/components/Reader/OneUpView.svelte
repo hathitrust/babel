@@ -23,10 +23,10 @@
   const currentFormat = manifest.currentFormat;
 
   export const currentLocation = function () {
-    return { page: view.view.item($currentSeq) };
+    return { page: view?.item($currentSeq) };
   };
 
   const SvelteComponent = $derived(formats[$currentFormat]);
 </script>
 
-<SvelteComponent {startSeq} {currentLocation} {container} bind:this={view}></SvelteComponent>
+<SvelteComponent {startSeq} {currentLocation} {container} bind:view></SvelteComponent>

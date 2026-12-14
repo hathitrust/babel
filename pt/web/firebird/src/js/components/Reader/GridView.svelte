@@ -1,5 +1,5 @@
 <script>
-  import { onMount, onDestroy, getContext } from 'svelte';
+  import { getContext } from 'svelte';
   import ImageFormat from './ImageFormat.svelte';
 
   const emitter = getContext('emitter');
@@ -19,7 +19,7 @@
   let view = $state();
 
   export const currentLocation = function () {
-    return { page: view.view.item($currentSeq) };
+    return { page: view?.item($currentSeq) };
   };
 
   const handleClick = function (event) {
@@ -73,7 +73,7 @@
   maxHeight={250}
   zoomScales={[0.5, 0.75, 1.0]}
   {handleClick}
-  bind:this={view}
+  bind:view
 ></ImageFormat>
 
 <style>

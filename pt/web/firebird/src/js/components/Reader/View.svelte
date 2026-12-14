@@ -88,7 +88,7 @@
   let unloadFromView = new Set();
 
   let zoom = $state(1); // on startup
-  let zoomIndex = zoomScales.indexOf(zoom);
+  let zoomIndex = $derived(zoomScales.indexOf(zoom));
 
   let lastFormat = $state(format);
 
@@ -356,6 +356,13 @@
     return Math.max(...widths);
   }
 
+  const emitZoomEnable = () => {
+    emitter.emit('zoom.enable', {
+      out: zoomIndex > 0,
+      in: zoomIndex < zoomScales.length - 1,
+    });
+  };
+
   // bind events
   const unsubscribers = {};
   unsubscribers.gotoPage = emitter.on('page.goto', gotoPage);
@@ -366,18 +373,20 @@
     startSeq = $currentSeq;
     isInitialized = false;
 
-    zoomIndex += delta;
-    if (zoomIndex < 0) {
-      zoomIndex = 0;
-    } else if (zoomIndex >= zoomScales.length) {
-      zoomIndex = zoomScales.length - 1;
-    }
-    zoom = zoomScales[zoomIndex];
+    /* zoomIndex is now derived and can't be assigned to directly, gonna compute bsed on zoomIndex and zoomSacles anD assign that value */
 
-    emitter.emit('zoom.enable', {
-      out: zoomIndex > 0,
-      in: zoomIndex < zoomScales.length - 1,
-    });
+    // zoomIndex += delta;
+    // if (zoomIndex < 0) {
+    //   zoomIndex = 0;
+    // } else if (zoomIndex >= zoomScales.length) {
+    //   zoomIndex = zoomScales.length - 1;
+    // }
+    // zoom = zoomScales[zoomIndex];
+
+    const next = Math.min(Math.max(zoomIndex + delta, 0), zoomScales.length - 1);
+    zoom = zoomScales[next];
+
+    emitZoomEnable();
   });
 
   let debugChoke = $state(false);
@@ -486,7 +495,8 @@
     }
   });
 
-  let isInitialized = false;
+  let isInitialized = $state(false);
+  let initPending = false;
 
   $effect(() => {
     if (itemMap[manifest.totalSeq].page) {
