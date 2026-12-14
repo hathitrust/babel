@@ -11,9 +11,9 @@
   let pageNumRange = manifest.pageNumRange();
   let hasPageNum = pageNumRange != null;
 
-  let modal;
-  let value;
-  let showError = false;
+  let modal = $state();
+  let value = $state();
+  let showError = $state(false);
 
   // calculate pagenumrange
 
@@ -50,7 +50,9 @@
     }
   }
 
-  function goto(seq) {
+  function goto(e, seq) {
+    e.stopPropagation();
+    e.preventDefault();
     emitter.emit('page.goto', { seq: seq });
   }
 
@@ -69,24 +71,28 @@
 </script>
 
 <Panel parent="#controls">
-  <i class="fa-solid fa-bars" aria-hidden="true" slot="icon"></i>
-  <slot:fragment slot="title">Jump to Section</slot:fragment>
-  <slot:fragment slot="body">
-    <div class="mb-3">
-      <button type="button" class="btn btn-outline-dark" on:click|stopPropagation={() => modal.show()}
-        >Jump to page...</button
-      >
-    </div>
-    <ul class="list-unstyled">
-      {#each sectionList as section}
-        <li>
-          <a href={section.url} on:click|preventDefault|stopPropagation={() => goto(section.seq)}
-            >{section.label}&nbsp;({#if section.page}p. {section.page},&nbsp;{/if}{#if section.seq}scan #{section.seq}{/if})</a
-          >
-        </li>
-      {/each}
-    </ul>
-  </slot:fragment>
+  {#snippet icon()}
+    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+  {/snippet}
+  {#snippet title()}
+    <slot:fragment>Jump to Section</slot:fragment>
+  {/snippet}
+  {#snippet body()}
+    <slot:fragment>
+      <div class="mb-3">
+        <button type="button" class="btn btn-outline-dark" onclick={() => modal.show()}>Jump to page...</button>
+      </div>
+      <ul class="list-unstyled">
+        {#each sectionList as section}
+          <li>
+            <a href={section.url} onclick={() => goto(e, section.seq)}
+              >{section.label}&nbsp;({#if section.page}p. {section.page},&nbsp;{/if}{#if section.seq}scan #{section.seq}{/if})</a
+            >
+          </li>
+        {/each}
+      </ul>
+    </slot:fragment>
+  {/snippet}
 </Panel>
 <Modal bind:this={modal}>
   {#snippet title()}
@@ -124,7 +130,7 @@
         type="text"
         class="form-control"
         aria-describedby="jump-hint-info"
-        on:keydown={handleKeydown}
+        onkeydown={handleKeydown}
         bind:value
       />
       <p class="visually-hidden" id="jump-hint-info">Hints follow.</p>
@@ -148,8 +154,8 @@
   {/snippet}
   {#snippet footer()}
     <div class="d-flex gap-1 align-items-center justify-content-end">
-      <button type="button" class="btn btn-secondary" on:click={modal.hide()}>Cancel</button>
-      <button type="button" class="btn btn-primary" on:click={jump}>Jump</button>
+      <button type="button" class="btn btn-secondary" onclick={modal.hide()}>Cancel</button>
+      <button type="button" class="btn btn-primary" onclick={jump}>Jump</button>
     </div>
   {/snippet}
 </Modal>
