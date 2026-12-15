@@ -1,7 +1,5 @@
 <script>
-  import { run, preventDefault } from 'svelte/legacy';
-
-  import { onMount, tick, getContext } from 'svelte';
+  import { tick, getContext } from 'svelte';
   import { get } from 'svelte/store';
   import { tooltippy } from '../../lib/tippy';
   import { consent } from '~firebird-common/src/js/lib/store.svelte.js';
@@ -20,7 +18,7 @@
   let {
     inPanel = true,
     onClick = function (e, seq) {
-      e.preventDeafult();
+      e.preventDefault();
       alert(seq);
     },
   } = $props();
@@ -222,12 +220,14 @@
     updateHistory();
   }
 
-  function jumpToPage(paginationPage) {
+  function jumpToPage(e, paginationPage) {
+    e.preventDefault();
     start = (paginationPage - 1) * 25 + 1;
     onSubmit();
   }
 
-  function gotoPage(page) {
+  function gotoPage(e, page) {
+    e.preventDefault();
     start = page;
     onSubmit();
   }
@@ -255,7 +255,7 @@
   });
 </script>
 
-<form onsubmit={preventDefault(onSubmit)}>
+<form onsubmit={onSubmit}>
   {#if !inPanel}
     <div class="mb-1">
       <label class="form-label" for="input-search-text">Search in this text:</label>
@@ -301,7 +301,7 @@
       </div>
       {#if keywords}
         <div class="lh-1">
-          <span class="fs-7"><span class="fw-semibold">Your search terms: </span>{keywords}</span>
+          <span class="fs-7"><span class="fw-semibold">Your search terms:&nbsp;</span>{keywords}</span>
         </div>
       {/if}
     </div>
@@ -324,7 +324,7 @@
         onclick={(event) => {
           sort = 'score';
           start = 1;
-          onSubmit();
+          onSubmit(event);
         }}
       >
         <i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i>
@@ -338,7 +338,7 @@
         onclick={(event) => {
           sort = 'seq';
           start = 1;
-          onSubmit();
+          onSubmit(event);
         }}
       >
         <i class="fa-solid fa-arrow-up-1-9" aria-hidden="true"></i>
@@ -366,7 +366,7 @@
               href="/cgi/pt?id={manifest.id}&seq={item.seq}&q1={q1}&start={payload.range.value}"
               class="btn btn-link fw-bold p-0"
               data-seq={item.seq}
-              onclick={onClick}
+              onclick={(event) => onClick(event)}
             >
               #{item.seq}
               {#if item.pageNum}
@@ -411,7 +411,7 @@
               <a
                 href={hasPreviousItem ? prevHref : undefined}
                 data-start={payload.prev}
-                onclick={preventDefault(() => gotoPage(payload.prev))}
+                onclick={(e) => gotoPage(e, payload.prev)}
                 class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 text-decoration-none"
               >
                 <i aria-hidden="true" class="fa-solid fa-chevron-left"></i>
@@ -431,7 +431,7 @@
               <a
                 href={hasNextItem ? nextHref : undefined}
                 data-start={payload.next}
-                onclick={preventDefault(() => gotoPage(payload.next))}
+                onclick={(e) => gotoPage(e, payload.next)}
                 class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 text-decoration-none"
               >
                 <span class:visually-hidden={inPanel}>Next</span>
@@ -441,7 +441,7 @@
           </li>
         </ul>
       </div>
-      <form onsubmit={preventDefault(jumpToPage(pageGroup))}>
+      <form onsubmit={(e) => jumpToPage(e, pageGroup)}>
         <div class="d-flex gap-1 w-xxsm-50 align-items-center justify-content-end">
           <label for="results-pagination" class="form-label text-nowrap fw-normal m-0 visually-hidden">Go to:</label>
           <input
