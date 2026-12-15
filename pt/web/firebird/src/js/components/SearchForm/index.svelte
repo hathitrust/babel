@@ -1,5 +1,7 @@
 <script>
-  import { onMount, beforeUpdate, tick, getContext } from 'svelte';
+  import { run, preventDefault } from 'svelte/legacy';
+
+  import { onMount, tick, getContext } from 'svelte';
   import { get } from 'svelte/store';
   import { tooltippy } from '../../lib/tippy';
   import { consent } from '~firebird-common/src/js/lib/store.svelte.js';
@@ -8,41 +10,53 @@
   const emitter = getContext('emitter');
   const HT = getContext('HT');
 
-  export let inPanel = true;
-  let hTag = inPanel ? 'h4' : 'h3';
-  export let onClick = function (seq) {
-    alert(seq);
-  };
+  /**
+   * @typedef {Object} Props
+   * @property {boolean} [inPanel]
+   * @property {any} [onClick]
+   */
 
-  let start = 1;
+  /** @type {Props} */
+  let {
+    inPanel = true,
+    onClick = function (e, seq) {
+      e.preventDeafult();
+      alert(seq);
+    },
+  } = $props();
+
+  let hTag = $derived(inPanel ? 'h4' : 'h3');
+
+  let start = $state(1);
   let sz = 25;
-  let sort = 'seq';
-  let showHighlights = true;
-  document.documentElement.dataset.showHighlights = showHighlights;
-  let highlightButtonContent = 'Hide';
+  let sort = $state('seq');
+  const initialHighlights = document.documentElement.dataset.showHighlights;
+  let showHighlights = $state(initialHighlights == null ? true : initialHighlights === 'true');
+
+  let highlightButtonContent = $derived(showHighlights ? 'Hide' : 'Show');
 
   let searchUrl = new URL(location.href);
   let searchParams = searchUrl.searchParams;
 
-  let q1 = get(manifest.q1);
-  let btnSubmit;
-  let alert;
-  let inFetch = false;
-  let targetNewTab = inPanel ? HT.prefs.get()?.pt?.submitTarget || false : false;
-  let blankTabForm;
-  let input;
+  let q1 = $state(get(manifest.q1));
+  let btnSubmit = $state();
+  let inFetch = $state(false);
+  let alert = $state();
+  let targetNewTab = $derived(inPanel ? HT.prefs.get()?.pt?.submitTarget || false : false);
+  let blankTabForm = $state();
+  let input = $state();
 
-  let payload = manifest.payload;
-  let hasPreviousItem = false;
-  let hasNextItem = false;
+  let payload = $state(manifest.payload);
+  let hasPreviousItem = $state(false);
+  let hasNextItem = $state(false);
   let hasRange = false;
-  let nextHref;
-  let prevHref;
-  let pageGroup;
-  let status = { class: null };
+  let nextHref = $state();
+  let prevHref = $state();
+  let pageGroup = $state();
+  let status = $state({ class: null });
 
   let referrer = document.referrer;
-  let keywords = '';
+  let keywords = $state('');
 
   if (referrer) {
     referrer = referrer.replace(/;/g, '&');
@@ -90,8 +104,6 @@
 
   function toggleHighlights() {
     showHighlights = !showHighlights;
-    document.documentElement.dataset.showHighlights = showHighlights;
-    showHighlights ? (highlightButtonContent = 'Hide') : (highlightButtonContent = 'Show');
   }
 
   function configureNavigationLinks() {
@@ -147,6 +159,7 @@
   }
 
   function onSubmit(event, args) {
+    event.preventDefault();
     const params = Object.assign({}, args);
     let searchUrl = new URL(`${location.protocol}//${HT.service_domain}/cgi/pt/search`);
     let searchParams = new URLSearchParams();
@@ -224,20 +237,25 @@
     input.focus();
   });
 
-  $: if (q1) {
-    start = 1;
-  }
+  $effect(() => {
+    document.documentElement.dataset.showHighlights = String(showHighlights);
+  });
 
-  beforeUpdate(async () => {
-    if (inFetch) {
-      await tick();
+  $effect(() => {
+    if (q1) {
+      start = 1;
+    }
+  });
+
+  $effect(() => {
+    if (inFetch && alert) {
       alert.focus();
       inFetch = false;
     }
   });
 </script>
 
-<form on:submit|preventDefault={onSubmit}>
+<form onsubmit={preventDefault(onSubmit)}>
   {#if !inPanel}
     <div class="mb-1">
       <label class="form-label" for="input-search-text">Search in this text:</label>
@@ -262,7 +280,7 @@
           data-bs-placement="right"
           disabled={payload == null}
           use:tooltippy
-          on:click={clearSearchForm}
+          onclick={clearSearchForm}
         >
           <i class="fa-regular fa-circle-xmark"></i>
         </button>
@@ -276,7 +294,7 @@
           class="form-check-input"
           type="checkbox"
           bind:checked={targetNewTab}
-          on:change={setTabPrefs}
+          onchange={setTabPrefs}
           id="search-form-target"
         />
         <label class="form-check-label" for="search-form-target"> Open results in a new tab </label>
@@ -303,7 +321,7 @@
         class:active={sort == 'score'}
         use:tooltippy
         aria-label="Sort by relevance"
-        on:click={(event) => {
+        onclick={(event) => {
           sort = 'score';
           start = 1;
           onSubmit();
@@ -317,7 +335,7 @@
         class:active={sort == 'seq'}
         use:tooltippy
         aria-label="Sort by page scan"
-        on:click={(event) => {
+        onclick={(event) => {
           sort = 'seq';
           start = 1;
           onSubmit();
@@ -331,7 +349,7 @@
         type="button"
         class="btn btn-outline-secondary"
         class:active={showHighlights}
-        on:click={toggleHighlights}
+        onclick={toggleHighlights}
         use:tooltippy={{ content: `${highlightButtonContent} highlights` }}
         aria-label={showHighlights ? 'Hide Highlights' : 'Show Highlights'}
       >
@@ -348,7 +366,7 @@
               href="/cgi/pt?id={manifest.id}&seq={item.seq}&q1={q1}&start={payload.range.value}"
               class="btn btn-link fw-bold p-0"
               data-seq={item.seq}
-              on:click|preventDefault={onClick}
+              onclick={onClick}
             >
               #{item.seq}
               {#if item.pageNum}
@@ -393,7 +411,7 @@
               <a
                 href={hasPreviousItem ? prevHref : undefined}
                 data-start={payload.prev}
-                on:click|preventDefault={() => gotoPage(payload.prev)}
+                onclick={preventDefault(() => gotoPage(payload.prev))}
                 class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 text-decoration-none"
               >
                 <i aria-hidden="true" class="fa-solid fa-chevron-left"></i>
@@ -413,7 +431,7 @@
               <a
                 href={hasNextItem ? nextHref : undefined}
                 data-start={payload.next}
-                on:click|preventDefault={() => gotoPage(payload.next)}
+                onclick={preventDefault(() => gotoPage(payload.next))}
                 class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 text-decoration-none"
               >
                 <span class:visually-hidden={inPanel}>Next</span>
@@ -423,7 +441,7 @@
           </li>
         </ul>
       </div>
-      <form on:submit|preventDefault={jumpToPage(pageGroup)}>
+      <form onsubmit={preventDefault(jumpToPage(pageGroup))}>
         <div class="d-flex gap-1 w-xxsm-50 align-items-center justify-content-end">
           <label for="results-pagination" class="form-label text-nowrap fw-normal m-0 visually-hidden">Go to:</label>
           <input
