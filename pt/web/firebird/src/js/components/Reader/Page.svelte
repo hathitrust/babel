@@ -610,7 +610,7 @@
 
   let scanHeight = $derived(calculate(innerHeight, canvas, 'height', scanZoom, orient));
   let scanWidth = $derived(calculate(innerHeight, canvas, 'width', scanZoom, orient));
-  let scanUseRatio = $derived(manifest.meta(canvas.seq).ratio);
+  let scanUseRatio = $derived(canvas.ratio ?? manifest.meta(canvas.seq).ratio);
 
   let isUnusual = $derived(checkForFoldout(canvas));
   // ( view == '2up' || view == '1up' ) ? null : `${scanHeight}px`;

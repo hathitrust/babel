@@ -2,7 +2,9 @@
 TO FIX: what's up with ConfiguringView?? after I migrated View, it started acting up
 -->
 <script>
-  import { onMount, setContext } from 'svelte';
+  import { run } from 'svelte/legacy';
+
+  import { onMount, setContext, untrack } from 'svelte';
   import { writable, get } from 'svelte/store';
   import { MediaQuery } from 'svelte/reactivity';
   import { consent } from '~firebird-common/src/js/lib/store.svelte.js';
@@ -20,10 +22,8 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
   import AlertBanner from '~firebird-common/src/js/components/AlertBanner';
 
   import ViewerToolbar from './components/ViewerToolbar';
-  import Panel from './components/Panel';
 
   import SurveyPanel from './components/SurveyPanel';
-  import AccessStatusPanel from './components/AccessStatusPanel';
   import MetadataPanel from './components/MetadataPanel/index.svelte';
   import VersionPanel from './components/VersionPanel';
   import JumpToSectionPanel from './components/JumpToSectionPanel';
@@ -61,16 +61,22 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
   let showLoadingView = false;
 
   // build environment
-  const views = {};
+  const views = $state({});
   views['1up'] = OneUpView;
   views['2up'] = TwoUpView;
   views['thumb'] = GridView;
   views['default'] = OneUpView;
 
   // restricted.xsl and searchresults.xsl set view from the XSLT
-  // otherwise, set it from the parameter
-  export let view = manifest.view;
-  export let format = manifest.format || 'image';
+
+  /**
+   * @typedef {Object} Props
+   * @property {any} [view] - otherwise, set it from the parameter
+   * @property {any} [format]
+   */
+
+  /** @type {Props} */
+  let { view = $bindable(manifest.view), format = manifest.format || 'image' } = $props();
 
   let isReaderView = views[view] != null;
 
@@ -126,17 +132,19 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
   // aside
   let priority = 'min';
   let disabled = false;
-  let position = `${26 * 16}px`;
-  let container;
+
+  let container = $state();
   let type = 'horizontal';
-  let dragging = false;
-  let w = 0;
-  let h = 0;
+  let dragging = $state(false);
+  let w = $state(0);
+  let h = $state(0);
   let pos = `${26 * 16}px`; // '26rem';
   let min = `${10 * 16}px`; // '10rem';
   let max = '50%';
 
-  let stage;
+  let position = pos;
+
+  let stage = $state();
 
   /**
    * @param {HTMLElement} node
@@ -189,14 +197,17 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
     const pos_px = type === 'horizontal' ? x - left : y - top;
     const size = type === 'horizontal' ? w : h;
 
-    position = pos.endsWith('%') ? `${(100 * pos_px) / size}%` : `${pos_px}px`;
+    const raw = pos.endsWith('%') ? `${(100 * pos_px) / size}%` : `${pos_px}px`;
+
+    position = constrain(container, size, min, max, raw, priority);
+
     document.body.style.setProperty('--aside-width', position);
     // dispatch('change');
   }
 
   let lastPosition;
-  let asideExpanded = true;
-  let sidebarButtonText = 'Close sidebar';
+  let asideExpanded = $state(true);
+  let sidebarButtonText = $state('Close sidebar');
   function togglePane() {
     asideExpanded = !asideExpanded;
     document.body.style.setProperty('--aside-collapsed-width', asideExpanded ? null : '16px');
@@ -207,14 +218,14 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
     }
   }
 
-  let optionsToggled = false;
+  let optionsToggled = $state(false);
   function toggleOptions() {
     optionsToggled = !optionsToggled;
     document.body.dataset.optionsToggled = optionsToggled.toString();
   }
 
-  let lightboxModal;
-  let lightboxImg;
+  let lightboxModal = $state();
+  let lightboxImg = $state();
   function openLightbox(options) {
     lightboxImg.style.visibility = 'hidden';
     lightboxImg.addEventListener('load', () => (lightboxImg.style.visibility = 'visible'), { once: true });
@@ -348,9 +359,11 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
 
   // console.log("-- startup.seq", $currentSeq);
 
-  $: if (stage) {
-    stage.style.setProperty('--stage-header-height', document.querySelector('hathi-website-header').clientHeight);
-  }
+  $effect(() => {
+    if (stage) {
+      stage.style.setProperty('--stage-header-height', document.querySelector('hathi-website-header').clientHeight);
+    }
+  });
 
   onMount(() => {
     // force this in case we're doing id=open/id=r, etc.
@@ -398,16 +411,23 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
     };
   });
 
-  let clampHeight = '0px';
+  let clampHeight = $state('0px');
 
-  $: position = pos;
-  $: if (container) {
+  // run(() => {
+  //   position = pos;
+  // });
+  $effect(() => {
+    if (!container) return;
+
     const size = type === 'horizontal' ? w : h;
     position = constrain(container, size, min, max, position, priority);
-  }
-  $: if (isReaderView && currentSeq) {
-    updateHistory({ seq: $currentSeq });
-  }
+  });
+  $effect(() => {
+    // if (isReaderView && currentSeq) {
+    if (isReaderView && currentSeq) {
+      updateHistory({ seq: $currentSeq });
+    }
+  });
 
   onMount(() => {
     let resizeObserver = new ResizeObserver((entries) => {
@@ -444,7 +464,7 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
     style="grid-area: options"
     class="btn btn-dark shadow rounded-0 w-100 d-flex justify-content-between align-items-center d-md-none"
     class:d-none={$interfaceMode == 'minimal'}
-    on:click={toggleOptions}
+    onclick={toggleOptions}
     aria-expanded={optionsToggled}
   >
     <span>Options</span>
@@ -487,7 +507,7 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
     class="btn x-btn-lg btn-outline-dark shadow rounded-circle"
     use:tooltippy={{ content: sidebarButtonText }}
     aria-label={asideExpanded ? 'Close sidebar' : 'Open sidebar'}
-    on:click={togglePane}
+    onclick={togglePane}
   >
     <i class="fa-solid fa-arrow-right-from-bracket" class:fa-flip-horizontal={asideExpanded} aria-hidden="true"></i>
   </button>
@@ -503,7 +523,8 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
         <RestrictedView />
       {:else}
         <!-- <ViewerToolbar></ViewerToolbar> -->
-        <svelte:component this={views[$currentView]} {format} startSeq={$currentSeq} container={stage} />
+        {@const SvelteComponent = views[$currentView]}
+        <SvelteComponent {format} startSeq={$currentSeq} container={stage} />
       {/if}
     {/if}
   {/if}
@@ -523,7 +544,7 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
       class="btn btn-outline-dark text-uppercase shadow"
       style="position: absolute; top: 0; right: 0"
       aria-label="Close Modal"
-      on:click={closeLightbox}>Close <i class="fa-solid fa-xmark" aria-hidden="true"></i></button
+      onclick={closeLightbox}>Close <i class="fa-solid fa-xmark" aria-hidden="true"></i></button
     >
     <img alt="" bind:this={lightboxImg} class="h-auto w-auto mw-100 mh-100 border border-dark" />
   </div>
