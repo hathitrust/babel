@@ -4,6 +4,7 @@ export class DetailsStateManager {
   constructor(options = {}) {
     this.root = options.root;
     this.openState = options.openState;
+    this.onChange = options.onChange;
     this.pageSequenceChunks = [];
     this.detailsEls = [];
   }
@@ -20,6 +21,8 @@ export class DetailsStateManager {
     // capture the current new openState in case the user
     // toggles state before we're done updating all the page menus
     let openState = (this.openState = !this.openState);
+    this.onChange?.(openState);
+
     const currentSeq = targetEl.dataset.seq;
     const nearestChunk = this.pageSequenceChunks.find((chunk) => chunk.indexOf(currentSeq) >= 0);
     this.processChunk(nearestChunk, openState);

@@ -109,6 +109,9 @@
   const detailsManager = new DetailsStateManager({
     root: container,
     openState: manifest.initialDetailsOpenState,
+    onChange: (state) => {
+      manifest.initialDetailsOpenState = state;
+    },
   });
 
   const { observer: baseObserver, io } = createObserver({
@@ -428,6 +431,9 @@
   }, UNLOAD_PAGE_INTERVAL);
 
   const handleDetailsClick = function (event) {
+    if (event.target.closest('button, a, input, select, textarea')) {
+      return;
+    }
     let targetEl = event.target.closest('details');
     if (!targetEl) {
       return;

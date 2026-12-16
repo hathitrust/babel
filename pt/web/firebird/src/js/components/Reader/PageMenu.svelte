@@ -50,19 +50,8 @@
     openLightbox = function () {},
   } = $props();
 
-  let selectedButtonContent = $state();
+  let selectedButtonContent = $derived(selected ? `Scan #${seq} is selected` : `Select scan #${seq}`);
 
-  function scanSelected() {
-    if (selected) {
-      selectedButtonContent = `Scan #${seq} is selected`;
-    } else if (!selected) {
-      selectedButtonContent = `Select scan #${seq}`;
-    }
-  }
-
-  scanSelected();
-
-  // let isOpen = true; // selected || null;
   let isDisabled = $derived(view == 'thumb' && !allowFullDownload);
 </script>
 
@@ -74,7 +63,7 @@
   open={isOpen}
   aria-hidden={!focused}
   tabindex={focused && !isDisabled ? 0 : -1}
-  disabled={isDisabled ? true : null}
+  inert={isDisabled}
 >
   <summary class="btn-dark shadow" aria-hidden={!focused} tabindex={focused ? 0 : -1}>
     <div class="d-flex align-items-center justify-content-between px-2 py-1 gap-2 rounded">
@@ -84,9 +73,11 @@
           ({pageNum})
         {/if}
       </span>
-      <span class="arrow">
-        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-      </span>
+      {#if !isDisabled}
+        <span class="arrow">
+          <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </span>
+      {/if}
     </div>
   </summary>
   <div class="d-flex flex-column gap-1 align-items-center width-min-content menu-items">
@@ -96,10 +87,9 @@
         class="btn btn-light border border-dark"
         use:tooltippy={{ content: `${selectedButtonContent}` }}
         data-tippy-placement="left"
-        onclick={(e) => {
-          e.stopImmediatePropagation();
+        onclick={() => {
           togglePageSelection();
-          scanSelected();
+          // scanSelected();
         }}
         aria-label={selected ? `Scan #${seq} is selected` : `Select scan #${seq}`}
         aria-pressed={selected}
@@ -114,10 +104,7 @@
         class="btn btn-light border border-dark"
         use:tooltippy
         data-tippy-placement="left"
-        onclick={(e) => {
-          e.stopPropagation();
-          openLightbox();
-        }}
+        onclick={openLightbox}
         data-bs-placement={side == 'verso' ? 'right' : 'left'}
         aria-label="Open foldout for page scan #{seq}"
         aria-hidden={!focused}
@@ -136,10 +123,7 @@
         aria-label="Rotate scan #{seq}, {rotateButtonContent}°"
         aria-hidden={!focused}
         tabindex={focused ? 0 : -1}
-        onclick={(e) => {
-          e.stopPropagation();
-          rotateScan();
-        }}><i class="fa-solid fa-rotate-right"></i></button
+        onclick={rotateScan}><i class="fa-solid fa-rotate-right"></i></button
       >
     {/if}
     {#if allowPageZoom}
@@ -153,8 +137,7 @@
           aria-label="Zoom in scan #{seq}, {(pageZoom + 0.5) * 100}%"
           aria-hidden={!focused}
           tabindex={focused ? 0 : -1}
-          onclick={(e) => {
-            e.stopPropagation();
+          onclick={() => {
             updateZoom(0.5);
           }}
         >
@@ -169,8 +152,7 @@
           aria-label="Zoom out scan #{seq}, {(pageZoom - 0.5) * 100}%"
           aria-hidden={!focused}
           tabindex={focused ? 0 : -1}
-          onclick={(e) => {
-            e.stopPropagation();
+          onclick={() => {
             updateZoom(-0.5);
           }}
         >
@@ -200,15 +182,9 @@
     justify-self: end;
 
     z-index: 10;
-
-    // .menu-items {
-    //   position: absolute;
-    //   right: 0.5rem;
-    // }
   }
 
   .page-menu.view-1up {
-    // margin-right: 1.5rem;
     margin-top: 0.5rem;
 
     .menu-items {
@@ -231,7 +207,6 @@
   }
 
   .page-menu.view-2up.recto {
-    // margin-right: 1.5rem;
     right: 0;
     left: auto;
     justify-self: end;
@@ -246,10 +221,10 @@
     content: '\F077';
   }
 
-  .page-menu[disabled] {
-    pointer-events: none;
+  .page-menu[inert] {
+    pointer-events: none; //probably redundant, but just in case
   }
-  .page-menu[disabled] .arrow {
+  .page-menu[inert] .arrow {
     display: none !important;
   }
 
