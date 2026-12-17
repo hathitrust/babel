@@ -9,7 +9,6 @@
   let expanded = $state(false);
 
   function onClick(event) {
-    event.preventDefault();
     let seq = event.target.dataset.seq;
     emitter.emit('page.goto', { seq: seq });
   }
