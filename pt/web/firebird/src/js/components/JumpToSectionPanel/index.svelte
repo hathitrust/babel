@@ -50,9 +50,7 @@
     }
   }
 
-  function goto(e, seq) {
-    e.stopPropagation();
-    e.preventDefault();
+  function goto(seq) {
     emitter.emit('page.goto', { seq: seq });
   }
 
@@ -85,7 +83,13 @@
       <ul class="list-unstyled">
         {#each sectionList as section}
           <li>
-            <a href={section.url} onclick={() => goto(e, section.seq)}
+            <a
+              href={section.url}
+              onclick={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                goto(section.seq);
+              }}
               >{section.label}&nbsp;({#if section.page}p. {section.page},&nbsp;{/if}{#if section.seq}scan #{section.seq}{/if})</a
             >
           </li>
@@ -154,7 +158,7 @@
   {/snippet}
   {#snippet footer()}
     <div class="d-flex gap-1 align-items-center justify-content-end">
-      <button type="button" class="btn btn-secondary" onclick={modal.hide()}>Cancel</button>
+      <button type="button" class="btn btn-secondary" onclick={() => modal.hide()}>Cancel</button>
       <button type="button" class="btn btn-primary" onclick={jump}>Jump</button>
     </div>
   {/snippet}
