@@ -156,8 +156,7 @@
     emitter.emit('update.history', params);
   }
 
-  function onSubmit(event, args) {
-    event.preventDefault();
+  function onSubmit(args) {
     const params = Object.assign({}, args);
     let searchUrl = new URL(`${location.protocol}//${HT.service_domain}/cgi/pt/search`);
     let searchParams = new URLSearchParams();
@@ -220,14 +219,13 @@
     updateHistory();
   }
 
-  function jumpToPage(e, paginationPage) {
-    e.preventDefault();
+  function jumpToPage(paginationPage) {
     start = (paginationPage - 1) * 25 + 1;
     onSubmit();
   }
 
-  function gotoPage(e, page) {
-    e.preventDefault();
+  function gotoPage(page) {
+    // e.preventDefault();
     start = page;
     onSubmit();
   }
@@ -255,7 +253,12 @@
   });
 </script>
 
-<form onsubmit={onSubmit}>
+<form
+  onsubmit={(e) => {
+    e.preventDefault();
+    onSubmit();
+  }}
+>
   {#if !inPanel}
     <div class="mb-1">
       <label class="form-label" for="input-search-text">Search in this text:</label>
@@ -411,7 +414,10 @@
               <a
                 href={hasPreviousItem ? prevHref : undefined}
                 data-start={payload.prev}
-                onclick={(e) => gotoPage(e, payload.prev)}
+                onclick={(e) => {
+                  e.preventDefault();
+                  gotoPage(payload.prev);
+                }}
                 class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 text-decoration-none"
               >
                 <i aria-hidden="true" class="fa-solid fa-chevron-left"></i>
@@ -431,7 +437,10 @@
               <a
                 href={hasNextItem ? nextHref : undefined}
                 data-start={payload.next}
-                onclick={(e) => gotoPage(e, payload.next)}
+                onclick={(e) => {
+                  e.preventDefault();
+                  gotoPage(payload.next);
+                }}
                 class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 text-decoration-none"
               >
                 <span class:visually-hidden={inPanel}>Next</span>
@@ -441,7 +450,12 @@
           </li>
         </ul>
       </div>
-      <form onsubmit={(e) => jumpToPage(e, pageGroup)}>
+      <form
+        onsubmit={(e) => {
+          e.preventDefault();
+          jumpToPage(pageGroup);
+        }}
+      >
         <div class="d-flex gap-1 w-xxsm-50 align-items-center justify-content-end">
           <label for="results-pagination" class="form-label text-nowrap fw-normal m-0 visually-hidden">Go to:</label>
           <input
