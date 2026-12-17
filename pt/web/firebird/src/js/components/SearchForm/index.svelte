@@ -27,7 +27,6 @@
 
   let start = $state(1);
   let sz = 25;
-  let sort = $state('seq');
   const initialHighlights = document.documentElement.dataset.showHighlights;
   let showHighlights = $state(initialHighlights == null ? true : initialHighlights === 'true');
 
@@ -35,6 +34,8 @@
 
   let searchUrl = new URL(location.href);
   let searchParams = searchUrl.searchParams;
+
+  let sort = $state(searchParams.get('sort') || 'seq');
 
   let q1 = $state(get(manifest.q1));
   let btnSubmit = $state();
@@ -251,6 +252,8 @@
       inFetch = false;
     }
   });
+
+  $inspect(sort);
 </script>
 
 <form
