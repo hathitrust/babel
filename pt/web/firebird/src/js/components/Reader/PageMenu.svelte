@@ -87,9 +87,9 @@
         class="btn btn-light border border-dark"
         use:tooltippy={{ content: `${selectedButtonContent}` }}
         data-tippy-placement="left"
-        onclick={() => {
-          togglePageSelection();
-          // scanSelected();
+        onclick={(e) => {
+          e.stopPropagation();
+          togglePageSelection(e);
         }}
         aria-label={selected ? `Scan #${seq} is selected` : `Select scan #${seq}`}
         aria-pressed={selected}
