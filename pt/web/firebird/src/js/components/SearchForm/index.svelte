@@ -40,7 +40,7 @@
   let q1 = $state(get(manifest.q1));
   let btnSubmit = $state();
   let inFetch = $state(false);
-  let alert = $state();
+  let alertEl = $state();
   let targetNewTab = $derived(inPanel ? HT.prefs.get()?.pt?.submitTarget || false : false);
   let blankTabForm = $state();
   let input = $state();
@@ -55,7 +55,8 @@
   let status = $state({ class: null });
 
   let referrer = document.referrer;
-  let keywords = $state('');
+  //svelte-ignore non_reactive_update
+  let keywords = '';
 
   if (referrer) {
     referrer = referrer.replace(/;/g, '&');
@@ -91,7 +92,6 @@
           keywords += `${phrase}; `;
         }
       });
-      console.log(keywords);
     }
   }
 
@@ -146,7 +146,6 @@
     status.class = options.class;
     status.message = options.message;
     HT.live.announce(status.message);
-    status = status;
   }
 
   function updateHistory() {
@@ -247,13 +246,11 @@
   });
 
   $effect(() => {
-    if (inFetch && alert) {
-      alert.focus();
+    if (inFetch && alertEl) {
+      alertEl.focus();
       inFetch = false;
     }
   });
-
-  $inspect(sort);
 </script>
 
 <form
@@ -314,7 +311,7 @@
   {/if}
 </form>
 {#if status.class}
-  <div class="alert {status.class} mt-3" tabindex="-1" bind:this={alert}>
+  <div class="alert {status.class} mt-3" tabindex="-1" bind:this={alertEl}>
     {status.message}
   </div>
 {/if}
