@@ -51,6 +51,7 @@
   } = $props();
 
   let selectedButtonContent = $derived(selected ? `Scan #${seq} is selected` : `Select scan #${seq}`);
+  let foldout = $derived(isUnusual);
 
   let isDisabled = $derived(view == 'thumb' && !allowFullDownload);
 </script>
@@ -98,7 +99,7 @@
         ><i class="fa-regular" class:fa-square={!selected} class:fa-square-check={selected}></i>
       </button>
     {/if}
-    {#if isUnusual}
+    {#if foldout}
       <button
         type="button"
         class="btn btn-light border border-dark"

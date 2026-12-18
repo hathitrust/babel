@@ -98,6 +98,7 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
 
   let lastView = '1up';
   const currentView = writable(view);
+  // svelte-ignore state_referenced_locally
   const currentFormat = writable(format);
   const currentSeq = writable(manifest.currentSeq);
 
@@ -524,7 +525,7 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
       {:else}
         <!-- <ViewerToolbar></ViewerToolbar> -->
         {@const SvelteComponent = views[$currentView]}
-        <SvelteComponent {format} startSeq={$currentSeq} container={stage} />
+        <SvelteComponent format={$currentFormat} startSeq={$currentSeq} container={stage} />
       {/if}
     {/if}
   {/if}

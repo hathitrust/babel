@@ -90,7 +90,8 @@
   let zoom = $state(1); // on startup
   let zoomIndex = $derived(zoomScales.indexOf(zoom));
 
-  let lastFormat = $state(format);
+  // svelte-ignore state_referenced_locally
+  let lastFormat = format;
 
   let seqTimeout;
   let viewport = {};
@@ -444,6 +445,7 @@
   };
 
   // build item map
+  // svelte-ignore state_referenced_locally
   let baseHeight = Math.ceil(innerHeight * 0.9) * zoom;
   for (let seq = 1; seq <= manifest.totalSeq; seq++) {
     let item = {};
@@ -496,7 +498,6 @@
   };
   unsubscribers.viewToggle = emitter.on('view.toggle', toggleView);
 
-  let columnWidth = $derived(zoom > 1 ? (innerWidth / 2) * zoom : null);
   $effect(() => {
     if (format != lastFormat) {
       zoom = 1;
@@ -505,7 +506,6 @@
   });
 
   let isInitialized = $state(false);
-  let initPending = false;
 
   $effect(() => {
     if (itemMap[manifest.totalSeq].page) {

@@ -70,26 +70,22 @@
   let lastZoom = zoom;
   let pageZoom = $state(1);
 
-  let scan;
   let image = $state();
   let rotatedImage = $state();
   let rotateButtonContent = $state('90');
   let imageSrc;
   let matches = $state();
   let page_coords = $state();
-  let pageText;
   let figCaption = $state();
-  let pageTextIsLoaded = false;
   let objectUrl;
   let isLoaded = $state(false);
   let isLoading = false;
-  let hasPageText = false;
 
   let isRTL = manifest.direction() == 'rtl';
 
   let timeout;
 
-  let responseStatus = 200;
+  let responseStatus = $state(200);
 
   // capture the x-choke-xyz headers
   let xChokeAllowed = $state(1);
@@ -391,7 +387,6 @@
       return values.map((v) => parseInt(v, 10));
     }
 
-    // if ( pageText && pageText.querySelector('.ocr_page') ) { return ; }
     let text_src = buildRequest('html', {
       id: canvas.id,
       seq: seq,
@@ -531,29 +526,17 @@
     return zoom;
   }
 
-  function calculatePage(innerHeight, value, zoom) {
-    if (zoom == 1) {
-      return null;
-    }
-    // console.log("calculatePage", seq, value, scanRatio, zoom);
-    return `${Math.ceil(value * scanRatio * zoom)}px`;
-  }
-
   function checkForFoldout() {
     if (view == 'thumb' || format != 'image') {
       return false;
     }
-    let meta = manifest.meta(seq);
-    if (orient != 0) {
-      console.log('-- page.checkForFoldout', seq, meta.width, meta.height);
-    }
-    if (meta.width < meta.height) {
+    if (canvas.width < canvas.height) {
       return false;
     }
     // console.log("-- checkForFoldout", manifest.checkFeatures(seq, "FOLDOUT"));
     return (
       (manifest.checkFeatures(seq, 'FOLDOUT') && !manifest.checkFeatures(seq, 'BLANK')) ||
-      meta.width / meta.height > 4 / 3
+      canvas.width / canvas.height > 4 / 3
     );
   }
 
@@ -612,10 +595,8 @@
   let scanWidth = $derived(calculate(innerHeight, canvas, 'width', scanZoom, orient));
   let scanUseRatio = $derived(canvas.ratio ?? manifest.meta(canvas.seq).ratio);
 
-  let isUnusual = $derived(checkForFoldout(canvas));
-  // ( view == '2up' || view == '1up' ) ? null : `${scanHeight}px`;
-  let pageHeight = $derived(view == 'thumb' || zoom > 1 ? `${innerHeight * zoom}px` : null);
-  let pageWidth = $derived(view == 'thumb' || zoom > 1 ? `${innerWidth * zoom}px` : null);
+  let isUnusual = $derived(checkForFoldout());
+
   $effect(() => {
     if (invoked && pageDiv) {
       pageDiv.focus();
@@ -628,8 +609,6 @@
     }
   });
 
-  //something is wrong with zoom
-  // i think it's a mixup when there's a combo of page zoom and reader zoom
   $effect(() => {
     if (zoom != lastZoom) {
       const z = zoom;
