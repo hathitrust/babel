@@ -348,7 +348,7 @@
 
   let numPageTextLoaded = 0;
   export const loadPageText = function (reload = false) {
-    console.log('-- page.loadImage', seq, isVisible, isLoaded);
+    // console.log('-- page.loadImage', seq, isVisible, isLoaded);
     // return;
     if (debugLoad) {
       clearTimeout(loadPageTextTimeout);
@@ -552,7 +552,7 @@
     if (image && image.src != defaultThumbnailSrc) {
       retval = false;
     }
-    console.log('-- page.loadImage - shouldLoadimage', seq, retval, isLoaded, isLoading);
+    // console.log('-- page.loadImage - shouldLoadimage', seq, retval, isLoaded, isLoading);
     return retval;
   }
 

@@ -369,7 +369,10 @@
               href="/cgi/pt?id={manifest.id}&seq={item.seq}&q1={q1}&start={payload.range.value}"
               class="btn btn-link fw-bold p-0"
               data-seq={item.seq}
-              onclick={(event) => onClick(event)}
+              onclick={(e) => {
+                e.preventDefault();
+                onClick(e);
+              }}
             >
               #{item.seq}
               {#if item.pageNum}

@@ -15,8 +15,6 @@
 
   let highlights = $state([]);
 
-  const buildTextHighlights = function () {};
-
   const buildHighlights = function () {
     function parseCoords(value) {
       var values = value.split(' ');
@@ -30,18 +28,10 @@
     var scaling = {};
 
     if (image) {
-      // if ( image.hasAttribute('width') ) {
-      //   scaling.width = parseInt(image.getAttribute('width'), 10);
-      //   scaling.height = parseInt(image.getAttribute('height'), 10);
-      // } else {
-      //   scaling.width = image.width;
-      //   scaling.height = image.height;
-      // }
-
       scaling.width = canvas.width; // image.offsetWidth;
       scaling.height = canvas.height; // image.offsetHeight;
 
-      console.log('-- search.highlights scaling', scaling.width, scaling.height, canvas);
+      //console.log('-- search.highlights scaling', scaling.width, scaling.height, canvas);
 
       if (orient == 90 || orient == 270) {
         scaling.width = canvas.height; // image.offsetHeight;
@@ -86,17 +76,17 @@
           newCoords[1] = coords[0];
           newCoords[3] = coords[2];
 
-          console.log(
-            '-- search.highlights',
-            orient,
-            span.dataset.coords,
-            coords,
-            newCoords,
-            image.offsetWidth,
-            image.offsetHeight,
-            scaling.width,
-            scaling.height
-          );
+          // console.log(
+          //   '-- search.highlights',
+          //   orient,
+          //   span.dataset.coords,
+          //   coords,
+          //   newCoords,
+          //   image.offsetWidth,
+          //   image.offsetHeight,
+          //   scaling.width,
+          //   scaling.height
+          // );
           coords = [...newCoords];
         }
 
@@ -151,26 +141,6 @@
           );
         }
 
-        // var highlight = document.createElement('mark');
-        // highlight.classList.add('highlight');
-        // // highlight.classList.add(`highlight_${highlight_idx}`);
-        // highlight.dataset.word = innerHTML;
-        // highlight.dataset.timestamp = timestamp;
-
-        // highlight.dataset.top = coords[1];
-        // highlight.dataset.padding = scaling.padding;
-
-        // highlight.style.width = `${highlight_w / scaling.width * 100.0}%`;
-        // highlight.style.height = `${highlight_h / scaling.height * 100.0}%`;
-        // highlight.style.top = `${( coords[1] - ( ( highlight_h - highlight_h0 ) / 2 ) ) / scaling.height * 100.0}%`;
-        // highlight.style.left = `${( coords[0] - ( ( highlight_w - highlight_w0 ) / 2 ) ) / scaling.width * 100.0}%`;
-
-        // if ( self.name == '2up' ) {
-        //   var prefix = page.classList.contains('recto') ? -1 : 1;
-        //   highlight.style.left = `${( coords[0] - ( ( highlight_w - highlight_w0 ) / 2 ) ) / image_frame.offsetWidth * 100.0}%`;
-        // }
-
-        // scan.appendChild(highlight);
         next.push(highlight);
       } else {
         // span.classList.add('highlight--plaintext', `highlight_${highlight_idx}`);
