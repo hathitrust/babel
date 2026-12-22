@@ -1,11 +1,6 @@
-<!--
-TO FIX: what's up with ConfiguringView?? after I migrated View, it started acting up
--->
 <script>
-  import { run } from 'svelte/legacy';
-
-  import { onMount, setContext, untrack } from 'svelte';
-  import { writable, get } from 'svelte/store';
+  import { onMount, setContext } from 'svelte';
+  import { writable } from 'svelte/store';
   import { MediaQuery } from 'svelte/reactivity';
   import { consent } from '~firebird-common/src/js/lib/store.svelte.js';
 
@@ -57,8 +52,8 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
 
   document.documentElement.dataset.originalTitle = document.title;
 
-  let isBuildingView = false;
-  let showLoadingView = false;
+  let isBuildingView = $state(false);
+  let showLoadingView = $state(false);
 
   // build environment
   const views = $state({});
@@ -530,9 +525,9 @@ TO FIX: what's up with ConfiguringView?? after I migrated View, it started actin
     {/if}
   {/if}
 </main>
-<!-- {#if isBuildingView}
+{#if isBuildingView}
   <ConfiguringView show={showLoadingView} />
-{/if} -->
+{/if}
 
 {#if dragging}
   <div class="mousecatcher"></div>
