@@ -201,7 +201,6 @@
     // dispatch('change');
   }
 
-  let lastPosition;
   let asideExpanded = $state(true);
   let sidebarButtonText = $state('Close sidebar');
   function togglePane() {
@@ -409,9 +408,6 @@
 
   let clampHeight = $state('0px');
 
-  // run(() => {
-  //   position = pos;
-  // });
   $effect(() => {
     if (!container) return;
 
@@ -419,7 +415,6 @@
     position = constrain(container, size, min, max, position, priority);
   });
   $effect(() => {
-    // if (isReaderView && currentSeq) {
     if (isReaderView && currentSeq) {
       updateHistory({ seq: $currentSeq });
     }
